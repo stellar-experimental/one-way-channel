@@ -6,6 +6,8 @@ overrides, link args and SOROBAN_BASE_CONF settings, minus `prover_version`/`ser
 Runs inside the image of certora/local/Dockerfile; start it with certora/local/prove.sh.
 
 usage: run_local.py <project_root> <module> [rule ...]
+The exit code is 0 only if the report of this run shows that each requested rule is verified. Each
+assertion rule must also have a passed sanity check. Each satisfy rule must have a witness.
 """
 
 import json
@@ -68,14 +70,23 @@ while i < len(data):
         if data[j:j + nlen] == b"certora_rules":
             rules += [r.decode() for r in data[j + nlen:end].split(b"\0") if r]
     i = end
-rules = only_rules or sorted(set(rules))
+known = sorted(set(rules))
+unknown = [r for r in only_rules if r not in known]
+if unknown:
+    print(f"unknown rule(s) for module {module}:", *unknown, sep="\n  ")
+    print("rules in this build:", *known, sep="\n  ")
+    sys.exit(2)
+rules = sorted(set(only_rules)) or known
+if not rules:
+    sys.exit(f"module {module} has no rules")
 print("rules:", *rules, sep="\n  ")
 
 conf = {
     "smt_timeout": "6000",
     "rule_sanity": "advanced",
     "precise_bitwise_ops": True,
-    # 3 covers the loop in token::Client::transfer that builds its 3-argument vector.
+    # The bound is 3. optimistic_loop is off. Thus, a bound that is too low causes a violated
+    # unwinding assertion, not a weaker pass.
     "loop_iter": os.environ.get("LOOP_ITER", "3"),
     "optimistic_loop": False,
     "build_script": str(build_script),
@@ -85,6 +96,8 @@ conf = {
 conf_path = out / f"{module}.conf"
 conf_path.write_text(json.dumps(conf, indent=2))
 
+# The reports must come from this run. Record the report directories that exist before the run.
+earlier = set(out.glob("emv-*"))
 env = dict(os.environ)
 env.pop("CERTORAKEY", None)
 log = out / "prover.log"
@@ -93,11 +106,75 @@ with log.open("w") as fh:
         [sys.executable, str(CERTORA / "certoraSorobanProver.py"), str(conf_path)],
         cwd=out, env=env, stdout=fh, stderr=subprocess.STDOUT,
     )
-reports = sorted(out.glob("emv-*/Reports"), key=lambda p: p.stat().st_mtime)[-1]
-print(f"reports: {reports.relative_to(project)}\nlog: {log.relative_to(project)}")
-results = json.loads((reports / "output.json").read_text()).get("rules", {})
-for rule, verdict in sorted(results.items()):
-    print(f"  {verdict if isinstance(verdict, str) else json.dumps(verdict)}  {rule}")
-if not results:
+print(f"log: {log.relative_to(project)} (prover exit code {prover.returncode})")
+fresh = sorted(set(out.glob("emv-*")) - earlier, key=lambda p: p.stat().st_mtime)
+reports = fresh[-1] / "Reports" if fresh else None
+if reports is None or not (reports / "output.json").is_file():
+    print("This run wrote no report. The end of the prover log follows:")
     print(log.read_text()[-3000:])
-sys.exit(prover.returncode)
+    sys.exit(1)
+print(f"reports: {reports.relative_to(project)}")
+
+
+def tree_status(reports):
+    """The last tree-view snapshot of the prover. It has one ROOT node for each rule."""
+    snapshots = sorted(reports.glob("treeView/treeViewStatus_*.json"),
+                       key=lambda p: int(p.stem.rsplit("_", 1)[1]))
+    if not snapshots:
+        return {}
+    return {node["name"]: node for node in json.loads(snapshots[-1].read_text()).get("rules", [])}
+
+
+def nodes(node):
+    yield node
+    for child in node.get("children") or []:
+        yield from nodes(child)
+
+
+STATIC = "determined without running SMT solver"
+SANITY_CHECK = "rule_not_vacuous_tac"
+
+
+def verdict(rule, output, roots):
+    """Return (passed, text). A rule passes only if the prover summary and all nodes of the rule
+    tree show VERIFIED.
+
+    An assertion rule must also have the sanity check `rule_not_vacuous_tac` below its `Assertions`
+    node. A satisfy rule (`cvlr_satisfy!`) has no sanity check. The prover shows it as a root with a
+    passed "Property satisfied" child node. The witness itself shows that the end of the rule is
+    reachable.
+    """
+    summary = output.get(rule)
+    root = roots.get(rule)
+    if root is None:
+        return False, f"MISSING (output.json: {summary})"
+    tree = list(nodes(root))
+    failed = sorted({str(n.get("status")) for n in tree if n.get("status") != "VERIFIED" or n.get("isRunning")})
+    if summary != "SUCCESS" or failed:
+        return False, f"NOT VERIFIED (output.json: {summary}; root: {root.get('status')}; other node statuses: {', '.join(failed) or 'none'})"
+    children = root.get("children") or []
+    asserts = [c for c in children if c.get("nodeType") == "ASSERT_SUBRULE_AUTO_GEN"]
+    if asserts:
+        unsanitized = [c["name"] for c in asserts
+                       if not any(g.get("nodeType") == "SANITY" and g.get("name") == SANITY_CHECK
+                                  for g in c.get("children") or [])]
+        if unsanitized:
+            return False, f"NO SANITY RESULT ({', '.join(unsanitized)})"
+        if any(STATIC in e.get("message", "") for n in tree for e in n.get("errors") or []):
+            # The prover proved the assertions before the SMT step. The sanity check passed also.
+            return True, "VERIFIED (no SMT query was necessary)"
+        return True, "VERIFIED"
+    if children and all(c.get("nodeType") == "VIOLATED_ASSERT" and str(c.get("name")).startswith("Property satisfied")
+                        for c in children):
+        return True, "VERIFIED (satisfy rule: witness found)"
+    return False, f"UNRECOGNIZED RESULT SHAPE (child nodes: {', '.join(str(c.get('nodeType')) for c in children)})"
+
+
+output = json.loads((reports / "output.json").read_text()).get("rules", {})
+roots = tree_status(reports)
+verdicts = {rule: verdict(rule, output, roots) for rule in rules}
+for rule in rules:
+    print(f"  {verdicts[rule][1]}  {rule}")
+passed = sum(ok for ok, _ in verdicts.values())
+print(f"{passed} of {len(rules)} rules verified")
+sys.exit(0 if passed == len(rules) and prover.returncode == 0 else 1)
