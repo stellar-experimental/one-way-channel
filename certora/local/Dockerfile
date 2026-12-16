@@ -9,6 +9,7 @@ ARG JDK_VERSION=19.0.2+7
 ARG RUST_TOOLCHAIN=1.95.0
 ARG Z3_VERSION=5.5.0
 ARG CVC5_VERSION=1.4.2
+ARG BITWUZLA_VERSION=0.11.1
 ARG RUSTFILT_VERSION=0.2.2
 
 ENV DEBIAN_FRONTEND=noninteractive \
@@ -39,7 +40,11 @@ RUN set -eux; \
       "https://github.com/cvc5/cvc5/releases/download/cvc5-${CVC5_VERSION}/cvc5-Linux-${solver_arch}-static.zip"; \
     unzip -j /tmp/cvc5.zip '*/bin/cvc5' -d /opt/solvers; \
     rm /tmp/cvc5.zip; \
-    java -version; cvc5 --version | head -1
+    curl -fsSL -o /tmp/bitwuzla.zip \
+      "https://github.com/bitwuzla/bitwuzla/releases/download/${BITWUZLA_VERSION}/Bitwuzla-Linux-${solver_arch}-static.zip"; \
+    unzip -j /tmp/bitwuzla.zip '*/bin/bitwuzla' -d /opt/solvers; \
+    rm /tmp/bitwuzla.zip; \
+    java -version; cvc5 --version | head -1; bitwuzla --version
 
 # z3 comes from its PyPI wheel: the release zip for x86_64 needs a newer glibc than Debian has.
 RUN python3 -m venv "$VIRTUAL_ENV" \
