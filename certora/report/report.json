@@ -8,14 +8,15 @@
       "loop_iter": 3,
       "optimistic_loop": false,
       "rule_sanity": "advanced",
-      "token_model": true
+      "token_model": true,
+      "loop_iter_reason": "optimistic_loop is off, so a bound that is too low gives a violated unwinding assertion, not a weaker pass. With the token model, an experiment verified 18 rules of the earlier spec set at loop_iter 2 (funding also at 1). Without the model, the SDK token client needs 3."
     },
-    "solvers": "z3 5.5.0, cvc5 1.4.2, bitwuzla 0.11.1 (bitwuzla in the settle_pays_the_difference and close_* transfer runs and the token-model mutation checks)"
+    "solvers": "z3 5.5.0, cvc5 1.4.2, bitwuzla 0.11.1"
   },
   "totals": {
-    "properties": 29,
-    "rules": 31,
-    "GOOD": 31,
+    "properties": 38,
+    "rules": 40,
+    "GOOD": 40,
     "BAD": 0,
     "VACUOUS": 0,
     "TIMEOUT": 0,
@@ -23,6 +24,19 @@
   },
   "findings": [],
   "groups": {
+    "Token movements": [
+      "top_up_moves_amount_from_funder",
+      "constructor_moves_amount_from_funder",
+      "settle_pays_the_difference",
+      "close_pays_the_difference",
+      "close_leaves_the_channel_empty_or_unrefunded",
+      "close_refunds_the_rest_to_funder",
+      "refund_sends_whole_balance_to_funder"
+    ],
+    "Close witnesses (satisfy rules)": [
+      "close_can_refund_the_remainder",
+      "close_returns_when_the_refund_is_refused"
+    ],
     "Access control": [
       "top_up_requires_funder_auth",
       "constructor_requires_funder_auth",
@@ -50,19 +64,19 @@
       "close_start_cannot_reopen_effective_close",
       "refund_only_after_close_is_effective"
     ],
-    "Configuration and state preservation": [
+    "Configuration stays the same": [
       "constructor_stores_configuration",
-      "top_up_preserves_channel_state",
-      "refund_preserves_withdrawal_record"
+      "top_up_keeps_configuration",
+      "settle_keeps_configuration",
+      "close_keeps_configuration",
+      "close_start_keeps_configuration",
+      "refund_keeps_configuration"
     ],
-    "Token movements": [
-      "top_up_moves_amount_from_funder",
-      "constructor_moves_amount_from_funder",
-      "settle_pays_the_difference",
-      "close_pays_the_difference",
-      "close_leaves_the_channel_empty_or_unrefunded",
-      "close_refunds_the_rest_to_funder",
-      "refund_sends_whole_balance_to_funder"
+    "Initial and preserved state": [
+      "constructor_starts_with_nothing_withdrawn_and_no_close",
+      "top_up_preserves_channel_state",
+      "refund_preserves_withdrawal_record",
+      "close_start_preserves_withdrawn_and_balances"
     ]
   },
   "properties": [
@@ -82,22 +96,25 @@
           "rule": "withdrawn_non_negative_close",
           "verdict": "VERIFIED",
           "outcome": "GOOD",
-          "sanity": "VERIFIED"
+          "sanity": "VERIFIED",
+          "duration_s": 157
         },
         {
           "rule": "withdrawn_non_negative_constructor",
           "verdict": "VERIFIED",
           "outcome": "GOOD",
-          "sanity": "VERIFIED"
+          "sanity": "VERIFIED",
+          "duration_s": 19
         },
         {
           "rule": "withdrawn_non_negative_settle",
           "verdict": "VERIFIED",
           "outcome": "GOOD",
-          "sanity": "VERIFIED"
+          "sanity": "VERIFIED",
+          "duration_s": 19
         }
       ],
-      "job": "certora_out/invariant_rules/emv-4-certora-15-Dec--20-53/Reports"
+      "job": "certora_out/invariant_rules/emv-5-certora-16-Dec--18-36/Reports"
     },
     {
       "title": "top_up_requires_funder_auth",
@@ -113,10 +130,11 @@
           "rule": "top_up_requires_funder_auth",
           "verdict": "VERIFIED",
           "outcome": "GOOD",
-          "sanity": "VERIFIED"
+          "sanity": "VERIFIED",
+          "duration_s": 12
         }
       ],
-      "job": "certora_out/funding/emv-3-certora-15-Dec--20-54/Reports"
+      "job": "certora_out/funding/emv-7-certora-16-Dec--18-39/Reports"
     },
     {
       "title": "top_up_rejects_negative_amount",
@@ -132,10 +150,12 @@
           "rule": "top_up_rejects_negative_amount",
           "verdict": "VERIFIED",
           "outcome": "GOOD",
-          "sanity": "VERIFIED"
+          "sanity": "VERIFIED",
+          "duration_s": 7,
+          "note": "no SMT query was necessary: static analysis proved the assertions"
         }
       ],
-      "job": "certora_out/funding/emv-3-certora-15-Dec--20-54/Reports"
+      "job": "certora_out/funding/emv-7-certora-16-Dec--18-39/Reports"
     },
     {
       "title": "top_up_preserves_channel_state",
@@ -145,16 +165,17 @@
       ],
       "description": "top_up leaves the withdrawn amount and the close-effective ledger unchanged, so a deposit can neither reset the recipient's payout record nor change the close state.",
       "component": "funding",
-      "group": "Configuration and state preservation",
+      "group": "Initial and preserved state",
       "rules": [
         {
           "rule": "top_up_preserves_channel_state",
           "verdict": "VERIFIED",
           "outcome": "GOOD",
-          "sanity": "VERIFIED"
+          "sanity": "VERIFIED",
+          "duration_s": 19
         }
       ],
-      "job": "certora_out/funding/emv-3-certora-15-Dec--20-54/Reports"
+      "job": "certora_out/funding/emv-7-certora-16-Dec--18-39/Reports"
     },
     {
       "title": "constructor_requires_funder_auth",
@@ -170,10 +191,11 @@
           "rule": "constructor_requires_funder_auth",
           "verdict": "VERIFIED",
           "outcome": "GOOD",
-          "sanity": "VERIFIED"
+          "sanity": "VERIFIED",
+          "duration_s": 29
         }
       ],
-      "job": "certora_out/funding/emv-3-certora-15-Dec--20-54/Reports"
+      "job": "certora_out/funding/emv-7-certora-16-Dec--18-39/Reports"
     },
     {
       "title": "constructor_stores_configuration",
@@ -183,16 +205,17 @@
       ],
       "description": "After __constructor, the token, from, to and refund_waiting_period getters and the CommitmentKey entry return exactly the constructor's arguments, so every later check reads the parties the funder authorized.",
       "component": "funding",
-      "group": "Configuration and state preservation",
+      "group": "Configuration stays the same",
       "rules": [
         {
           "rule": "constructor_stores_configuration",
           "verdict": "VERIFIED",
           "outcome": "GOOD",
-          "sanity": "VERIFIED"
+          "sanity": "VERIFIED",
+          "duration_s": 53
         }
       ],
-      "job": "certora_out/funding/emv-3-certora-15-Dec--20-54/Reports"
+      "job": "certora_out/funding/emv-7-certora-16-Dec--18-39/Reports"
     },
     {
       "title": "constructor_rejects_negative_amount",
@@ -208,295 +231,12 @@
           "rule": "constructor_rejects_negative_amount",
           "verdict": "VERIFIED",
           "outcome": "GOOD",
-          "sanity": "VERIFIED"
+          "sanity": "VERIFIED",
+          "duration_s": 27,
+          "note": "no SMT query was necessary: static analysis proved the assertions"
         }
       ],
-      "job": "certora_out/funding/emv-3-certora-15-Dec--20-54/Reports"
-    },
-    {
-      "title": "settle_requires_recipient_auth",
-      "sort": "safety_property",
-      "functions": [
-        "settle"
-      ],
-      "description": "settle succeeds only when the stored recipient (DataKey::To) authorized the call; otherwise a third party holding a commitment could trigger payouts on the recipient's behalf.",
-      "component": "withdrawal",
-      "group": "Access control",
-      "rules": [
-        {
-          "rule": "settle_requires_recipient_auth",
-          "verdict": "VERIFIED",
-          "outcome": "GOOD",
-          "sanity": "VERIFIED"
-        }
-      ],
-      "job": "certora_out/withdrawal/emv-3-certora-15-Dec--20-55/Reports"
-    },
-    {
-      "title": "close_requires_recipient_auth",
-      "sort": "safety_property",
-      "functions": [
-        "close"
-      ],
-      "description": "close succeeds only when the stored recipient authorized the call; otherwise anyone could close the channel and trigger the refund to the funder.",
-      "component": "withdrawal",
-      "group": "Access control",
-      "rules": [
-        {
-          "rule": "close_requires_recipient_auth",
-          "verdict": "VERIFIED",
-          "outcome": "GOOD",
-          "sanity": "VERIFIED"
-        }
-      ],
-      "job": "certora_out/withdrawal/emv-3-certora-15-Dec--20-55/Reports"
-    },
-    {
-      "title": "settle_rejects_negative_amount",
-      "sort": "safety_property",
-      "functions": [
-        "settle"
-      ],
-      "description": "settle succeeds only with a non-negative commitment amount.",
-      "component": "withdrawal",
-      "group": "Negative amounts rejected",
-      "rules": [
-        {
-          "rule": "settle_rejects_negative_amount",
-          "verdict": "VERIFIED",
-          "outcome": "GOOD",
-          "sanity": "VERIFIED"
-        }
-      ],
-      "job": "certora_out/withdrawal/emv-3-certora-15-Dec--20-55/Reports"
-    },
-    {
-      "title": "close_rejects_negative_amount",
-      "sort": "safety_property",
-      "functions": [
-        "close"
-      ],
-      "description": "close succeeds only with a non-negative commitment amount.",
-      "component": "withdrawal",
-      "group": "Negative amounts rejected",
-      "rules": [
-        {
-          "rule": "close_rejects_negative_amount",
-          "verdict": "VERIFIED",
-          "outcome": "GOOD",
-          "sanity": "VERIFIED"
-        }
-      ],
-      "job": "certora_out/withdrawal/emv-3-certora-15-Dec--20-55/Reports"
-    },
-    {
-      "title": "settle_records_cumulative_withdrawal",
-      "sort": "safety_property",
-      "functions": [
-        "settle"
-      ],
-      "description": "After settle with commitment amount A, the recorded withdrawn amount is max(withdrawn before, A): the record never decreases, so the next payout (A' - withdrawn) of an old or repeated commitment is never positive, and the record never exceeds the highest commitment redeemed. The transfer amount is checked by settle_pays_the_difference.",
-      "component": "withdrawal",
-      "group": "Withdrawal accounting",
-      "rules": [
-        {
-          "rule": "settle_records_cumulative_withdrawal",
-          "verdict": "VERIFIED",
-          "outcome": "GOOD",
-          "sanity": "VERIFIED"
-        }
-      ],
-      "job": "certora_out/withdrawal/emv-3-certora-15-Dec--20-55/Reports"
-    },
-    {
-      "title": "close_records_cumulative_withdrawal",
-      "sort": "safety_property",
-      "functions": [
-        "close"
-      ],
-      "description": "After close with commitment amount A, the recorded withdrawn amount is max(withdrawn before, A), with the same consequences and the same limit as for settle.",
-      "component": "withdrawal",
-      "group": "Withdrawal accounting",
-      "rules": [
-        {
-          "rule": "close_records_cumulative_withdrawal",
-          "verdict": "VERIFIED",
-          "outcome": "GOOD",
-          "sanity": "VERIFIED"
-        }
-      ],
-      "job": "certora_out/withdrawal/emv-3-certora-15-Dec--20-55/Reports"
-    },
-    {
-      "title": "settle_preserves_close_state",
-      "sort": "safety_property",
-      "functions": [
-        "settle"
-      ],
-      "description": "settle leaves the close-effective ledger unchanged; a partial withdrawal must not open, close or delay the channel.",
-      "component": "withdrawal",
-      "group": "Close lifecycle and waiting period",
-      "rules": [
-        {
-          "rule": "settle_preserves_close_state",
-          "verdict": "VERIFIED",
-          "outcome": "GOOD",
-          "sanity": "VERIFIED"
-        }
-      ],
-      "job": "certora_out/withdrawal/emv-3-certora-15-Dec--20-55/Reports"
-    },
-    {
-      "title": "close_makes_close_effective_now",
-      "sort": "safety_property",
-      "functions": [
-        "close"
-      ],
-      "description": "After close, the close-effective ledger is set and is no later than the current ledger sequence, so the funder can refund the remainder immediately.",
-      "component": "withdrawal",
-      "group": "Close lifecycle and waiting period",
-      "rules": [
-        {
-          "rule": "close_makes_close_effective_now",
-          "verdict": "VERIFIED",
-          "outcome": "GOOD",
-          "sanity": "VERIFIED"
-        }
-      ],
-      "job": "certora_out/withdrawal/emv-3-certora-15-Dec--20-55/Reports"
-    },
-    {
-      "title": "close_keeps_an_effective_close",
-      "sort": "safety_property",
-      "functions": [
-        "close"
-      ],
-      "description": "If the close was already effective before close (effective ledger <= current sequence), close leaves the effective ledger unchanged, so repeated closes after the channel closed do not move the recorded close ledger.",
-      "component": "withdrawal",
-      "group": "Close lifecycle and waiting period",
-      "rules": [
-        {
-          "rule": "close_keeps_an_effective_close",
-          "verdict": "VERIFIED",
-          "outcome": "GOOD",
-          "sanity": "VERIFIED"
-        }
-      ],
-      "job": "certora_out/withdrawal/emv-3-certora-15-Dec--20-55/Reports"
-    },
-    {
-      "title": "close_start_requires_funder_auth",
-      "sort": "safety_property",
-      "functions": [
-        "close_start"
-      ],
-      "description": "close_start succeeds only when the stored funder authorized the call; otherwise anyone could start the countdown that lets the funder take the balance back.",
-      "component": "closing",
-      "group": "Access control",
-      "rules": [
-        {
-          "rule": "close_start_requires_funder_auth",
-          "verdict": "VERIFIED",
-          "outcome": "GOOD",
-          "sanity": "VERIFIED"
-        }
-      ],
-      "job": "certora_out/closing/emv-3-certora-15-Dec--21-04/Reports"
-    },
-    {
-      "title": "refund_requires_funder_auth",
-      "sort": "safety_property",
-      "functions": [
-        "refund"
-      ],
-      "description": "refund succeeds only when the stored funder authorized the call.",
-      "component": "closing",
-      "group": "Access control",
-      "rules": [
-        {
-          "rule": "refund_requires_funder_auth",
-          "verdict": "VERIFIED",
-          "outcome": "GOOD",
-          "sanity": "VERIFIED"
-        }
-      ],
-      "job": "certora_out/closing/emv-3-certora-15-Dec--21-04/Reports"
-    },
-    {
-      "title": "refund_only_after_close_is_effective",
-      "sort": "safety_property",
-      "functions": [
-        "refund"
-      ],
-      "description": "refund succeeds only when a close-effective ledger is recorded and the current ledger sequence has reached it; otherwise the funder could reclaim funds before the recipient had the waiting period to settle.",
-      "component": "closing",
-      "group": "Close lifecycle and waiting period",
-      "rules": [
-        {
-          "rule": "refund_only_after_close_is_effective",
-          "verdict": "VERIFIED",
-          "outcome": "GOOD",
-          "sanity": "VERIFIED"
-        }
-      ],
-      "job": "certora_out/closing/emv-3-certora-15-Dec--21-04/Reports"
-    },
-    {
-      "title": "close_start_gives_full_waiting_period",
-      "sort": "safety_property",
-      "functions": [
-        "close_start"
-      ],
-      "description": "After close_start, the close-effective ledger is the current sequence plus refund_waiting_period (saturating), so the recipient always gets the full waiting period from the moment the close is announced.",
-      "component": "closing",
-      "group": "Close lifecycle and waiting period",
-      "rules": [
-        {
-          "rule": "close_start_gives_full_waiting_period",
-          "verdict": "VERIFIED",
-          "outcome": "GOOD",
-          "sanity": "VERIFIED"
-        }
-      ],
-      "job": "certora_out/closing/emv-3-certora-15-Dec--21-04/Reports"
-    },
-    {
-      "title": "close_start_cannot_reopen_effective_close",
-      "sort": "attack_vector",
-      "functions": [
-        "close_start"
-      ],
-      "description": "close_start called after the close is already effective could move the effective ledger into the future and block refunds or change the channel's recorded state; it must only succeed when no close is effective yet.",
-      "component": "closing",
-      "group": "Close lifecycle and waiting period",
-      "rules": [
-        {
-          "rule": "close_start_cannot_reopen_effective_close",
-          "verdict": "VERIFIED",
-          "outcome": "GOOD",
-          "sanity": "VERIFIED"
-        }
-      ],
-      "job": "certora_out/closing/emv-3-certora-15-Dec--21-04/Reports"
-    },
-    {
-      "title": "refund_preserves_withdrawal_record",
-      "sort": "safety_property",
-      "functions": [
-        "refund"
-      ],
-      "description": "refund leaves the withdrawn amount and the close-effective ledger unchanged.",
-      "component": "closing",
-      "group": "Configuration and state preservation",
-      "rules": [
-        {
-          "rule": "refund_preserves_withdrawal_record",
-          "verdict": "VERIFIED",
-          "outcome": "GOOD",
-          "sanity": "VERIFIED"
-        }
-      ],
-      "job": "certora_out/closing/emv-3-certora-15-Dec--21-04/Reports"
+      "job": "certora_out/funding/emv-7-certora-16-Dec--18-39/Reports"
     },
     {
       "title": "top_up_moves_amount_from_funder",
@@ -512,10 +252,11 @@
           "rule": "top_up_moves_amount_from_funder",
           "verdict": "VERIFIED",
           "outcome": "GOOD",
-          "sanity": "VERIFIED"
+          "sanity": "VERIFIED",
+          "duration_s": 289
         }
       ],
-      "job": "certora_out/funding/emv-4-certora-15-Dec--21-05/Reports"
+      "job": "certora_out/funding/emv-7-certora-16-Dec--18-39/Reports"
     },
     {
       "title": "constructor_moves_amount_from_funder",
@@ -531,86 +272,171 @@
           "rule": "constructor_moves_amount_from_funder",
           "verdict": "VERIFIED",
           "outcome": "GOOD",
-          "sanity": "VERIFIED"
+          "sanity": "VERIFIED",
+          "duration_s": 435
         }
       ],
-      "job": "certora_out/funding/emv-4-certora-15-Dec--21-05/Reports"
+      "job": "certora_out/funding/emv-7-certora-16-Dec--18-39/Reports"
     },
     {
-      "title": "settle_pays_the_difference",
+      "title": "top_up_keeps_configuration",
       "sort": "safety_property",
       "functions": [
-        "settle"
+        "top_up"
       ],
-      "description": "settle moves exactly max(0, amount - withdrawn before) of the channel's token from the channel to the recipient, so a commitment never pays twice. Assumes a standard SEP-41 token (token model) and a recipient that is not the channel.",
-      "component": "withdrawal",
-      "group": "Token movements",
+      "description": "top_up does not change the token, funder, recipient, commitment key or refund waiting period in storage. Thus, all later checks read the parties and the key that the funder authorized at deployment.",
+      "component": "funding",
+      "group": "Configuration stays the same",
       "rules": [
         {
-          "rule": "settle_pays_the_difference",
+          "rule": "top_up_keeps_configuration",
           "verdict": "VERIFIED",
           "outcome": "GOOD",
-          "sanity": "VERIFIED"
+          "sanity": "VERIFIED",
+          "duration_s": 110
         }
       ],
-      "job": "certora_out/withdrawal/emv-6-certora-16-Dec--12-24/Reports"
+      "job": "certora_out/funding/emv-7-certora-16-Dec--18-39/Reports"
     },
     {
-      "title": "close_pays_the_difference",
+      "title": "constructor_starts_with_nothing_withdrawn_and_no_close",
       "sort": "safety_property",
       "functions": [
-        "close"
+        "__constructor"
       ],
-      "description": "close moves exactly max(0, amount - withdrawn before) of the channel's token to the recipient. Assumes a standard SEP-41 token (token model) and three different addresses for funder, recipient and channel.",
-      "component": "withdrawal",
-      "group": "Token movements",
+      "description": "On a new instance, __constructor leaves the withdrawn amount at 0 and records no close-effective ledger. If not, the first payout to the recipient could be less, or the funder could refund at once without close_start and the waiting period.",
+      "component": "funding",
+      "group": "Initial and preserved state",
       "rules": [
         {
-          "rule": "close_pays_the_difference",
+          "rule": "constructor_starts_with_nothing_withdrawn_and_no_close",
           "verdict": "VERIFIED",
           "outcome": "GOOD",
-          "sanity": "VERIFIED"
+          "sanity": "VERIFIED",
+          "duration_s": 44
         }
       ],
-      "job": "certora_out/withdrawal/emv-12-certora-16-Dec--14-21/Reports"
+      "job": "certora_out/funding/emv-7-certora-16-Dec--18-39/Reports"
     },
     {
-      "title": "close_leaves_the_channel_empty_or_unrefunded",
+      "title": "close_start_requires_funder_auth",
       "sort": "safety_property",
       "functions": [
-        "close"
+        "close_start"
       ],
-      "description": "After close, the channel holds either nothing (the auto-refund went through) or exactly its balance minus the payout (the token refused the refund, the try_transfer design). Assumes a standard SEP-41 token (token model) and three different addresses for funder, recipient and channel.",
-      "component": "withdrawal",
-      "group": "Token movements",
+      "description": "close_start succeeds only when the stored funder authorized the call; otherwise anyone could start the countdown that lets the funder take the balance back.",
+      "component": "closing",
+      "group": "Access control",
       "rules": [
         {
-          "rule": "close_leaves_the_channel_empty_or_unrefunded",
+          "rule": "close_start_requires_funder_auth",
           "verdict": "VERIFIED",
           "outcome": "GOOD",
-          "sanity": "VERIFIED"
+          "sanity": "VERIFIED",
+          "duration_s": 9
         }
       ],
-      "job": "certora_out/withdrawal/emv-12-certora-16-Dec--14-21/Reports"
+      "job": "certora_out/closing/emv-8-certora-16-Dec--18-47/Reports"
     },
     {
-      "title": "close_refunds_the_rest_to_funder",
+      "title": "refund_requires_funder_auth",
       "sort": "safety_property",
       "functions": [
-        "close"
+        "refund"
       ],
-      "description": "close gives the funder exactly what left the channel beyond the payout: the whole remainder when the refund goes through, nothing when the token refuses it. Assumes a standard SEP-41 token (token model) and three different addresses for funder, recipient and channel.",
-      "component": "withdrawal",
-      "group": "Token movements",
+      "description": "refund succeeds only when the stored funder authorized the call.",
+      "component": "closing",
+      "group": "Access control",
       "rules": [
         {
-          "rule": "close_refunds_the_rest_to_funder",
+          "rule": "refund_requires_funder_auth",
           "verdict": "VERIFIED",
           "outcome": "GOOD",
-          "sanity": "VERIFIED"
+          "sanity": "VERIFIED",
+          "duration_s": 13
         }
       ],
-      "job": "certora_out/withdrawal/emv-12-certora-16-Dec--14-21/Reports"
+      "job": "certora_out/closing/emv-8-certora-16-Dec--18-47/Reports"
+    },
+    {
+      "title": "refund_only_after_close_is_effective",
+      "sort": "safety_property",
+      "functions": [
+        "refund"
+      ],
+      "description": "refund succeeds only when a close-effective ledger is recorded and the current ledger sequence has reached it; otherwise the funder could reclaim funds before the recipient had the waiting period to settle.",
+      "component": "closing",
+      "group": "Close lifecycle and waiting period",
+      "rules": [
+        {
+          "rule": "refund_only_after_close_is_effective",
+          "verdict": "VERIFIED",
+          "outcome": "GOOD",
+          "sanity": "VERIFIED",
+          "duration_s": 14
+        }
+      ],
+      "job": "certora_out/closing/emv-8-certora-16-Dec--18-47/Reports"
+    },
+    {
+      "title": "close_start_gives_full_waiting_period",
+      "sort": "safety_property",
+      "functions": [
+        "close_start"
+      ],
+      "description": "After close_start, the close-effective ledger is the current sequence plus refund_waiting_period (saturating), so the recipient always gets the full waiting period from the moment the close is announced.",
+      "component": "closing",
+      "group": "Close lifecycle and waiting period",
+      "rules": [
+        {
+          "rule": "close_start_gives_full_waiting_period",
+          "verdict": "VERIFIED",
+          "outcome": "GOOD",
+          "sanity": "VERIFIED",
+          "duration_s": 9
+        }
+      ],
+      "job": "certora_out/closing/emv-8-certora-16-Dec--18-47/Reports"
+    },
+    {
+      "title": "close_start_cannot_reopen_effective_close",
+      "sort": "attack_vector",
+      "functions": [
+        "close_start"
+      ],
+      "description": "close_start called after the close is already effective could move the effective ledger into the future and block refunds or change the channel's recorded state; it must only succeed when no close is effective yet.",
+      "component": "closing",
+      "group": "Close lifecycle and waiting period",
+      "rules": [
+        {
+          "rule": "close_start_cannot_reopen_effective_close",
+          "verdict": "VERIFIED",
+          "outcome": "GOOD",
+          "sanity": "VERIFIED",
+          "duration_s": 9
+        }
+      ],
+      "job": "certora_out/closing/emv-8-certora-16-Dec--18-47/Reports"
+    },
+    {
+      "title": "refund_preserves_withdrawal_record",
+      "sort": "safety_property",
+      "functions": [
+        "refund"
+      ],
+      "description": "refund leaves the withdrawn amount and the close-effective ledger unchanged.",
+      "component": "closing",
+      "group": "Initial and preserved state",
+      "rules": [
+        {
+          "rule": "refund_preserves_withdrawal_record",
+          "verdict": "VERIFIED",
+          "outcome": "GOOD",
+          "sanity": "VERIFIED",
+          "duration_s": 28
+        }
+      ],
+      "job": "certora_out/closing/emv-8-certora-16-Dec--18-47/Reports"
     },
     {
       "title": "refund_sends_whole_balance_to_funder",
@@ -626,52 +452,691 @@
           "rule": "refund_sends_whole_balance_to_funder",
           "verdict": "VERIFIED",
           "outcome": "GOOD",
-          "sanity": "VERIFIED"
+          "sanity": "VERIFIED",
+          "duration_s": 270
         }
       ],
-      "job": "certora_out/closing/emv-4-certora-15-Dec--21-14/Reports"
+      "job": "certora_out/closing/emv-8-certora-16-Dec--18-47/Reports"
+    },
+    {
+      "title": "close_start_preserves_withdrawn_and_balances",
+      "sort": "safety_property",
+      "functions": [
+        "close_start"
+      ],
+      "description": "A successful close_start does not change the withdrawn amount. It also does not change the token balances of the channel, the funder and the recipient. This rule is the close_start step of the withdrawn_non_negative invariant. It assumes a standard SEP-41 token (token model).",
+      "component": "closing",
+      "group": "Initial and preserved state",
+      "rules": [
+        {
+          "rule": "close_start_preserves_withdrawn_and_balances",
+          "verdict": "VERIFIED",
+          "outcome": "GOOD",
+          "sanity": "VERIFIED",
+          "duration_s": 276
+        }
+      ],
+      "job": "certora_out/closing/emv-8-certora-16-Dec--18-47/Reports"
+    },
+    {
+      "title": "close_start_keeps_configuration",
+      "sort": "safety_property",
+      "functions": [
+        "close_start"
+      ],
+      "description": "A successful close_start does not change the token, funder, recipient, commitment key or refund waiting period in storage. Thus, all later checks read the parties and the key that the funder authorized at deployment.",
+      "component": "closing",
+      "group": "Configuration stays the same",
+      "rules": [
+        {
+          "rule": "close_start_keeps_configuration",
+          "verdict": "VERIFIED",
+          "outcome": "GOOD",
+          "sanity": "VERIFIED",
+          "duration_s": 19
+        }
+      ],
+      "job": "certora_out/closing/emv-8-certora-16-Dec--18-47/Reports"
+    },
+    {
+      "title": "refund_keeps_configuration",
+      "sort": "safety_property",
+      "functions": [
+        "refund"
+      ],
+      "description": "A successful refund does not change the token, funder, recipient, commitment key or refund waiting period in storage. Thus, all later checks read the parties and the key that the funder authorized at deployment.",
+      "component": "closing",
+      "group": "Configuration stays the same",
+      "rules": [
+        {
+          "rule": "refund_keeps_configuration",
+          "verdict": "VERIFIED",
+          "outcome": "GOOD",
+          "sanity": "VERIFIED",
+          "duration_s": 216
+        }
+      ],
+      "job": "certora_out/closing/emv-8-certora-16-Dec--18-47/Reports"
+    },
+    {
+      "title": "settle_requires_recipient_auth",
+      "sort": "safety_property",
+      "functions": [
+        "settle"
+      ],
+      "description": "settle succeeds only when the stored recipient (DataKey::To) authorized the call; otherwise a third party holding a commitment could trigger payouts on the recipient's behalf.",
+      "component": "withdrawal",
+      "group": "Access control",
+      "rules": [
+        {
+          "rule": "settle_requires_recipient_auth",
+          "verdict": "VERIFIED",
+          "outcome": "GOOD",
+          "sanity": "VERIFIED",
+          "duration_s": 209
+        }
+      ],
+      "job": "certora_out/withdrawal/emv-16-certora-16-Dec--18-52/Reports"
+    },
+    {
+      "title": "close_requires_recipient_auth",
+      "sort": "safety_property",
+      "functions": [
+        "close"
+      ],
+      "description": "close succeeds only when the stored recipient authorized the call; otherwise anyone could close the channel and trigger the refund to the funder.",
+      "component": "withdrawal",
+      "group": "Access control",
+      "rules": [
+        {
+          "rule": "close_requires_recipient_auth",
+          "verdict": "VERIFIED",
+          "outcome": "GOOD",
+          "sanity": "VERIFIED",
+          "duration_s": 218
+        }
+      ],
+      "job": "certora_out/withdrawal/emv-16-certora-16-Dec--18-52/Reports"
+    },
+    {
+      "title": "settle_rejects_negative_amount",
+      "sort": "safety_property",
+      "functions": [
+        "settle"
+      ],
+      "description": "settle succeeds only with a non-negative commitment amount.",
+      "component": "withdrawal",
+      "group": "Negative amounts rejected",
+      "rules": [
+        {
+          "rule": "settle_rejects_negative_amount",
+          "verdict": "VERIFIED",
+          "outcome": "GOOD",
+          "sanity": "VERIFIED",
+          "duration_s": 91,
+          "note": "no SMT query was necessary: static analysis proved the assertions"
+        }
+      ],
+      "job": "certora_out/withdrawal/emv-16-certora-16-Dec--18-52/Reports"
+    },
+    {
+      "title": "close_rejects_negative_amount",
+      "sort": "safety_property",
+      "functions": [
+        "close"
+      ],
+      "description": "close succeeds only with a non-negative commitment amount.",
+      "component": "withdrawal",
+      "group": "Negative amounts rejected",
+      "rules": [
+        {
+          "rule": "close_rejects_negative_amount",
+          "verdict": "VERIFIED",
+          "outcome": "GOOD",
+          "sanity": "VERIFIED",
+          "duration_s": 287,
+          "note": "no SMT query was necessary: static analysis proved the assertions"
+        }
+      ],
+      "job": "certora_out/withdrawal/emv-16-certora-16-Dec--18-52/Reports"
+    },
+    {
+      "title": "settle_records_cumulative_withdrawal",
+      "sort": "safety_property",
+      "functions": [
+        "settle"
+      ],
+      "description": "After settle with commitment amount A, the recorded withdrawn amount is max(withdrawn before, A): the record never decreases, so the next payout (A' - withdrawn) of an old or repeated commitment is never positive, and the record never exceeds the highest commitment redeemed. The transfer amount is checked by settle_pays_the_difference.",
+      "component": "withdrawal",
+      "group": "Withdrawal accounting",
+      "rules": [
+        {
+          "rule": "settle_records_cumulative_withdrawal",
+          "verdict": "VERIFIED",
+          "outcome": "GOOD",
+          "sanity": "VERIFIED",
+          "duration_s": 498
+        }
+      ],
+      "job": "certora_out/withdrawal/emv-16-certora-16-Dec--18-52/Reports"
+    },
+    {
+      "title": "close_records_cumulative_withdrawal",
+      "sort": "safety_property",
+      "functions": [
+        "close"
+      ],
+      "description": "After close with commitment amount A, the recorded withdrawn amount is max(withdrawn before, A), with the same consequences and the same limit as for settle.",
+      "component": "withdrawal",
+      "group": "Withdrawal accounting",
+      "rules": [
+        {
+          "rule": "close_records_cumulative_withdrawal",
+          "verdict": "VERIFIED",
+          "outcome": "GOOD",
+          "sanity": "VERIFIED",
+          "duration_s": 2284
+        }
+      ],
+      "job": "certora_out/withdrawal/emv-16-certora-16-Dec--18-52/Reports"
+    },
+    {
+      "title": "settle_preserves_close_state",
+      "sort": "safety_property",
+      "functions": [
+        "settle"
+      ],
+      "description": "settle leaves the close-effective ledger unchanged; a partial withdrawal must not open, close or delay the channel.",
+      "component": "withdrawal",
+      "group": "Close lifecycle and waiting period",
+      "rules": [
+        {
+          "rule": "settle_preserves_close_state",
+          "verdict": "VERIFIED",
+          "outcome": "GOOD",
+          "sanity": "VERIFIED",
+          "duration_s": 46
+        }
+      ],
+      "job": "certora_out/withdrawal/emv-16-certora-16-Dec--18-52/Reports"
+    },
+    {
+      "title": "close_makes_close_effective_now",
+      "sort": "safety_property",
+      "functions": [
+        "close"
+      ],
+      "description": "After close, the close-effective ledger has a value that is not more than the current ledger sequence. Thus, the funder can refund the remainder immediately. If no close was effective before the call, the value is equal to the current sequence.",
+      "component": "withdrawal",
+      "group": "Close lifecycle and waiting period",
+      "rules": [
+        {
+          "rule": "close_makes_close_effective_now",
+          "verdict": "VERIFIED",
+          "outcome": "GOOD",
+          "sanity": "VERIFIED",
+          "duration_s": 2282
+        }
+      ],
+      "job": "certora_out/withdrawal/emv-16-certora-16-Dec--18-52/Reports"
+    },
+    {
+      "title": "close_keeps_an_effective_close",
+      "sort": "safety_property",
+      "functions": [
+        "close"
+      ],
+      "description": "If the close was already effective before close (effective ledger <= current sequence), close leaves the effective ledger unchanged, so repeated closes after the channel closed do not move the recorded close ledger.",
+      "component": "withdrawal",
+      "group": "Close lifecycle and waiting period",
+      "rules": [
+        {
+          "rule": "close_keeps_an_effective_close",
+          "verdict": "VERIFIED",
+          "outcome": "GOOD",
+          "sanity": "VERIFIED",
+          "duration_s": 115
+        }
+      ],
+      "job": "certora_out/withdrawal/emv-16-certora-16-Dec--18-52/Reports"
+    },
+    {
+      "title": "settle_pays_the_difference",
+      "sort": "safety_property",
+      "functions": [
+        "settle"
+      ],
+      "description": "settle moves exactly max(0, amount - withdrawn before) of the channel's token from the channel to the recipient, so a commitment never pays twice. Assumes a standard SEP-41 token (token model) and a recipient that is not the channel.",
+      "component": "withdrawal",
+      "group": "Token movements",
+      "rules": [
+        {
+          "rule": "settle_pays_the_difference",
+          "verdict": "VERIFIED",
+          "outcome": "GOOD",
+          "sanity": "VERIFIED",
+          "duration_s": 1432
+        }
+      ],
+      "job": "certora_out/withdrawal/emv-16-certora-16-Dec--18-52/Reports"
+    },
+    {
+      "title": "close_pays_the_difference",
+      "sort": "safety_property",
+      "functions": [
+        "close"
+      ],
+      "description": "close moves exactly max(0, amount - withdrawn before) of the channel's token to the recipient. Assumes a standard SEP-41 token (token model) and three different addresses for funder, recipient and channel.",
+      "component": "withdrawal",
+      "group": "Token movements",
+      "rules": [
+        {
+          "rule": "close_pays_the_difference",
+          "verdict": "VERIFIED",
+          "outcome": "GOOD",
+          "sanity": "VERIFIED",
+          "duration_s": 4221
+        }
+      ],
+      "job": "certora_out/withdrawal/emv-17-certora-16-Dec--19-48/Reports"
+    },
+    {
+      "title": "close_leaves_the_channel_empty_or_unrefunded",
+      "sort": "safety_property",
+      "functions": [
+        "close"
+      ],
+      "description": "After close, the channel holds nothing or its balance minus the payout. In the first case, the automatic refund moved the remaining balance out. In the second case, the token refused the refund or the funder is the channel. The rule assumes a standard SEP-41 token (token model) and a recipient that is not the channel.",
+      "component": "withdrawal",
+      "group": "Token movements",
+      "rules": [
+        {
+          "rule": "close_leaves_the_channel_empty_or_unrefunded",
+          "verdict": "VERIFIED",
+          "outcome": "GOOD",
+          "sanity": "VERIFIED",
+          "duration_s": 3977
+        }
+      ],
+      "job": "certora_out/withdrawal/emv-17-certora-16-Dec--19-48/Reports"
+    },
+    {
+      "title": "close_refunds_the_rest_to_funder",
+      "sort": "safety_property",
+      "functions": [
+        "close"
+      ],
+      "description": "close gives the funder exactly what left the channel beyond the payout: the whole remainder when the refund goes through, nothing when the token refuses it. Assumes a standard SEP-41 token (token model) and three different addresses for funder, recipient and channel.",
+      "component": "withdrawal",
+      "group": "Token movements",
+      "rules": [
+        {
+          "rule": "close_refunds_the_rest_to_funder",
+          "verdict": "VERIFIED",
+          "outcome": "GOOD",
+          "sanity": "VERIFIED",
+          "duration_s": 5566
+        }
+      ],
+      "job": "certora_out/withdrawal/emv-17-certora-16-Dec--19-48/Reports"
+    },
+    {
+      "title": "settle_keeps_configuration",
+      "sort": "safety_property",
+      "functions": [
+        "settle"
+      ],
+      "description": "settle does not change the token, funder, recipient, commitment key or refund waiting period in storage. Thus, all later checks read the parties and the key that the funder authorized at deployment.",
+      "component": "withdrawal",
+      "group": "Configuration stays the same",
+      "rules": [
+        {
+          "rule": "settle_keeps_configuration",
+          "verdict": "VERIFIED",
+          "outcome": "GOOD",
+          "sanity": "VERIFIED",
+          "duration_s": 1593
+        }
+      ],
+      "job": "certora_out/withdrawal/emv-16-certora-16-Dec--18-52/Reports"
+    },
+    {
+      "title": "close_keeps_configuration",
+      "sort": "safety_property",
+      "functions": [
+        "close"
+      ],
+      "description": "close does not change the token, funder, recipient, commitment key or refund waiting period in storage. Thus, all later checks read the parties and the key that the funder authorized at deployment.",
+      "component": "withdrawal",
+      "group": "Configuration stays the same",
+      "rules": [
+        {
+          "rule": "close_keeps_configuration",
+          "verdict": "VERIFIED",
+          "outcome": "GOOD",
+          "sanity": "VERIFIED",
+          "duration_s": 3267
+        }
+      ],
+      "job": "certora_out/withdrawal/emv-16-certora-16-Dec--18-52/Reports"
+    },
+    {
+      "title": "close_can_refund_the_remainder",
+      "sort": "safety_property",
+      "functions": [
+        "close"
+      ],
+      "description": "Reachability witness: an execution of close completes where the channel held more than the payout and holds nothing after the call. Thus, the automatic refund to the funder is live code. The rule assumes a standard SEP-41 token (token model), three different addresses for funder, recipient and channel, and a withdrawn amount that is not negative.",
+      "component": "withdrawal",
+      "group": "Close witnesses (satisfy rules)",
+      "rules": [
+        {
+          "rule": "close_can_refund_the_remainder",
+          "verdict": "VERIFIED",
+          "outcome": "GOOD",
+          "sanity": "not applicable (satisfy rule, witness found)",
+          "duration_s": 970
+        }
+      ],
+      "job": "certora_out/withdrawal/emv-17-certora-16-Dec--19-48/Reports"
+    },
+    {
+      "title": "close_returns_when_the_refund_is_refused",
+      "sort": "attack_vector",
+      "functions": [
+        "close"
+      ],
+      "description": "Reachability witness: an execution of close completes with a positive payout and a positive balance in the channel after the call. The channel keeps a balance only when the refund did not go through. Thus, close can pay the recipient and complete when the token refuses the refund. The rule assumes a standard SEP-41 token (token model), three different addresses for funder, recipient and channel, and a withdrawn amount that is not negative.",
+      "component": "withdrawal",
+      "group": "Close witnesses (satisfy rules)",
+      "rules": [
+        {
+          "rule": "close_returns_when_the_refund_is_refused",
+          "verdict": "VERIFIED",
+          "outcome": "GOOD",
+          "sanity": "not applicable (satisfy rule, witness found)",
+          "duration_s": 232
+        }
+      ],
+      "job": "certora_out/withdrawal/emv-17-certora-16-Dec--19-48/Reports"
     }
   ],
   "mutation_checks": [
     {
-      "mutation": "settle: remove to.require_auth()",
-      "caught_by": "settle_requires_recipient_auth"
+      "id": "M01",
+      "mutation": "settle: delete to.require_auth();",
+      "target_rules": [
+        "settle_requires_recipient_auth"
+      ],
+      "result": "caught"
     },
     {
-      "mutation": "settle: record payout instead of amount",
-      "caught_by": "settle_records_cumulative_withdrawal"
+      "id": "M02",
+      "mutation": "settle: WithdrawnAmount stores &payout instead of &amount",
+      "target_rules": [
+        "settle_records_cumulative_withdrawal"
+      ],
+      "result": "caught"
     },
     {
-      "mutation": "close_start: refund_waiting_period / 2",
-      "caught_by": "close_start_gives_full_waiting_period"
+      "id": "M03",
+      "mutation": "close_start: saturating_add(refund_waiting_period / 2)",
+      "target_rules": [
+        "close_start_gives_full_waiting_period"
+      ],
+      "result": "caught"
     },
     {
-      "mutation": "refund: allow one ledger early",
-      "caught_by": "refund_only_after_close_is_effective"
+      "id": "M04",
+      "mutation": "refund: sequence() + 1 < effective_at_ledger",
+      "target_rules": [
+        "refund_only_after_close_is_effective"
+      ],
+      "result": "caught"
     },
     {
-      "mutation": "top_up: transfer amount - 1",
-      "caught_by": "top_up_moves_amount_from_funder, constructor_moves_amount_from_funder"
+      "id": "M05",
+      "mutation": "top_up: transfer &(amount - 1)",
+      "target_rules": [
+        "top_up_moves_amount_from_funder",
+        "constructor_moves_amount_from_funder"
+      ],
+      "result": "caught"
     },
     {
-      "mutation": "settle: transfer amount instead of payout",
-      "caught_by": "settle_pays_the_difference"
+      "id": "M06",
+      "mutation": "settle: transfer &amount instead of &payout",
+      "target_rules": [
+        "settle_pays_the_difference"
+      ],
+      "result": "caught"
     },
     {
-      "mutation": "close: transfer amount instead of payout",
-      "caught_by": "close_pays_the_difference"
+      "id": "M07",
+      "mutation": "close: transfer &amount instead of &payout",
+      "target_rules": [
+        "close_pays_the_difference"
+      ],
+      "result": "caught"
     },
     {
-      "mutation": "close: auto-refund balance - 1",
-      "caught_by": "close_leaves_the_channel_empty_or_unrefunded"
+      "id": "M08",
+      "mutation": "close: auto-refund &(balance - 1)",
+      "target_rules": [
+        "close_leaves_the_channel_empty_or_unrefunded"
+      ],
+      "result": "caught"
     },
     {
-      "mutation": "close: auto-refund to the recipient",
-      "caught_by": "close_refunds_the_rest_to_funder"
+      "id": "M09",
+      "mutation": "close: auto-refund to &Self::to(env) instead of &from",
+      "target_rules": [
+        "close_refunds_the_rest_to_funder"
+      ],
+      "result": "caught"
     },
     {
-      "mutation": "refund: send the balance to the recipient",
-      "caught_by": "refund_sends_whole_balance_to_funder"
+      "id": "M10",
+      "mutation": "refund: transfer to &Self::to(env) instead of &from",
+      "target_rules": [
+        "refund_sends_whole_balance_to_funder"
+      ],
+      "result": "caught"
+    },
+    {
+      "id": "M11",
+      "mutation": "top_up: delete from.require_auth();",
+      "target_rules": [
+        "top_up_requires_funder_auth",
+        "constructor_requires_funder_auth"
+      ],
+      "result": "caught"
+    },
+    {
+      "id": "M12",
+      "mutation": "refund: delete from.require_auth();",
+      "target_rules": [
+        "refund_requires_funder_auth"
+      ],
+      "result": "caught"
+    },
+    {
+      "id": "M13",
+      "mutation": "close_start: already-closed check >= -> >",
+      "target_rules": [
+        "close_start_cannot_reopen_effective_close"
+      ],
+      "result": "caught"
+    },
+    {
+      "id": "M14",
+      "mutation": "close: if !already_effective { -> if true {",
+      "target_rules": [
+        "close_keeps_an_effective_close"
+      ],
+      "result": "caught"
+    },
+    {
+      "id": "M15",
+      "mutation": "__constructor: add set(&DataKey::CloseEffectiveAtLedger, &0u32);",
+      "target_rules": [
+        "constructor_starts_with_nothing_withdrawn_and_no_close"
+      ],
+      "result": "caught"
+    },
+    {
+      "id": "M16",
+      "mutation": "__constructor: delete set(&DataKey::To, &to);",
+      "target_rules": [
+        "constructor_stores_configuration"
+      ],
+      "result": "caught"
+    },
+    {
+      "id": "M17b",
+      "mutation": "close: delete the auto-refund block (let from .. if balance > 0 {..}) (rerun with updated withdrawal.rs and run_local.py)",
+      "target_rules": [
+        "close_can_refund_the_remainder"
+      ],
+      "result": "caught"
+    },
+    {
+      "id": "M18b",
+      "mutation": "close: if tc.try_transfer(..).is_ok() {event} -> unconditional tc.transfer(..) + event (rerun with updated withdrawal.rs and run_local.py)",
+      "target_rules": [
+        "close_returns_when_the_refund_is_refused"
+      ],
+      "result": "caught"
+    },
+    {
+      "id": "M19",
+      "mutation": "close: store &0u32 as the close-effective ledger",
+      "target_rules": [
+        "close_makes_close_effective_now"
+      ],
+      "result": "caught"
+    },
+    {
+      "id": "M20",
+      "mutation": "settle: add set(&DataKey::To, &Self::from(env)); after the signature check",
+      "target_rules": [
+        "settle_keeps_configuration"
+      ],
+      "result": "caught"
+    },
+    {
+      "id": "M21",
+      "mutation": "close_start: add set(&DataKey::WithdrawnAmount, &0i128); before Ok(())",
+      "target_rules": [
+        "close_start_preserves_withdrawn_and_balances"
+      ],
+      "result": "caught"
+    },
+    {
+      "id": "M22",
+      "mutation": "top_up: delete the amount >= 0 assert",
+      "target_rules": [
+        "top_up_rejects_negative_amount"
+      ],
+      "result": "caught"
+    },
+    {
+      "id": "M23",
+      "mutation": "settle: delete the amount >= 0 assert",
+      "target_rules": [
+        "settle_rejects_negative_amount"
+      ],
+      "result": "caught"
+    },
+    {
+      "id": "M24",
+      "mutation": "close: delete the amount >= 0 assert",
+      "target_rules": [
+        "close_rejects_negative_amount"
+      ],
+      "result": "caught"
+    },
+    {
+      "id": "M25",
+      "mutation": "close_start: delete from.require_auth();",
+      "target_rules": [
+        "close_start_requires_funder_auth"
+      ],
+      "result": "caught"
+    },
+    {
+      "id": "M26",
+      "mutation": "close: delete to.require_auth();",
+      "target_rules": [
+        "close_requires_recipient_auth"
+      ],
+      "result": "caught"
+    },
+    {
+      "id": "M27",
+      "mutation": "settle: delete Commitment::new(..).verify(&sig);",
+      "target_rules": [
+        "settle_requires_recipient_auth",
+        "settle_records_cumulative_withdrawal",
+        "settle_pays_the_difference"
+      ],
+      "result": "survivor"
+    },
+    {
+      "id": "M28",
+      "mutation": "__constructor: delete its amount >= 0 assert",
+      "target_rules": [
+        "constructor_rejects_negative_amount"
+      ],
+      "result": "equivalent"
     }
-  ]
+  ],
+  "fresh_run": [
+    {
+      "label": "invariant_rules",
+      "module": "invariant_rules",
+      "reports": "certora_out/invariant_rules/emv-5-certora-16-Dec--18-36/Reports",
+      "tally": "3 of 3 rules verified",
+      "exit": 0,
+      "wall_s": 204
+    },
+    {
+      "label": "funding",
+      "module": "funding",
+      "reports": "certora_out/funding/emv-7-certora-16-Dec--18-39/Reports",
+      "tally": "10 of 10 rules verified",
+      "exit": 0,
+      "wall_s": 493
+    },
+    {
+      "label": "closing",
+      "module": "closing",
+      "reports": "certora_out/closing/emv-8-certora-16-Dec--18-47/Reports",
+      "tally": "10 of 10 rules verified",
+      "exit": 0,
+      "wall_s": 313
+    },
+    {
+      "label": "withdrawal-a",
+      "module": "withdrawal",
+      "reports": "certora_out/withdrawal/emv-16-certora-16-Dec--18-52/Reports",
+      "tally": "12 of 12 rules verified",
+      "exit": 0,
+      "wall_s": 3367
+    },
+    {
+      "label": "withdrawal-b",
+      "module": "withdrawal",
+      "reports": "certora_out/withdrawal/emv-17-certora-16-Dec--19-48/Reports",
+      "tally": "5 of 5 rules verified",
+      "exit": 0,
+      "wall_s": 5626
+    }
+  ],
+  "mutation_totals": {
+    "caught": 26,
+    "survivor": 1,
+    "equivalent": 1,
+    "not run": 0
+  }
 }

@@ -38,6 +38,18 @@
     ],
     "close_refunds_the_rest_to_funder": [
       "close_refunds_the_rest_to_funder"
+    ],
+    "settle_keeps_configuration": [
+      "settle_keeps_configuration"
+    ],
+    "close_keeps_configuration": [
+      "close_keeps_configuration"
+    ],
+    "close_can_refund_the_remainder": [
+      "close_can_refund_the_remainder"
+    ],
+    "close_returns_when_the_refund_is_refused": [
+      "close_returns_when_the_refund_is_refused"
     ]
   },
   "expected_failures": {},
@@ -46,19 +58,26 @@
     "optimistic_loop": false,
     "token_model": true,
     "rule_sanity": "advanced",
-    "loop_iter_reason": "token::Client::transfer builds its 3-argument vector with a zip loop (SDK code); 2 unwinds short of it"
+    "loop_iter_reason": "optimistic_loop is off, so a bound that is too low gives a violated unwinding assertion, not a weaker pass. With the token model, an experiment verified 18 rules of the earlier spec set at loop_iter 2 (funding also at 1). Without the model, the SDK token client needs 3."
   },
   "prover": {
     "mode": "local",
     "certora_prover_commit": "b65ac9c (Certora/CertoraProver master, 2026-11-30)",
     "reports": [
-      "certora_out/withdrawal/emv-12-certora-16-Dec--14-21/Reports",
-      "certora_out/withdrawal/emv-3-certora-15-Dec--20-55/Reports",
-      "certora_out/withdrawal/emv-6-certora-16-Dec--12-24/Reports"
+      "certora_out/withdrawal/emv-16-certora-16-Dec--18-52/Reports",
+      "certora_out/withdrawal/emv-17-certora-16-Dec--19-48/Reports"
     ]
   },
   "verdicts": {
+    "close_can_refund_the_remainder": {
+      "verdict": "VERIFIED",
+      "sanity": "not applicable (satisfy rule, witness found)"
+    },
     "close_keeps_an_effective_close": {
+      "verdict": "VERIFIED",
+      "sanity": "VERIFIED"
+    },
+    "close_keeps_configuration": {
       "verdict": "VERIFIED",
       "sanity": "VERIFIED"
     },
@@ -84,9 +103,18 @@
     },
     "close_rejects_negative_amount": {
       "verdict": "VERIFIED",
-      "sanity": "VERIFIED"
+      "sanity": "VERIFIED",
+      "note": "no SMT query was necessary: static analysis proved the assertions"
     },
     "close_requires_recipient_auth": {
+      "verdict": "VERIFIED",
+      "sanity": "VERIFIED"
+    },
+    "close_returns_when_the_refund_is_refused": {
+      "verdict": "VERIFIED",
+      "sanity": "not applicable (satisfy rule, witness found)"
+    },
+    "settle_keeps_configuration": {
       "verdict": "VERIFIED",
       "sanity": "VERIFIED"
     },
@@ -104,7 +132,8 @@
     },
     "settle_rejects_negative_amount": {
       "verdict": "VERIFIED",
-      "sanity": "VERIFIED"
+      "sanity": "VERIFIED",
+      "note": "no SMT query was necessary: static analysis proved the assertions"
     },
     "settle_requires_recipient_auth": {
       "verdict": "VERIFIED",
