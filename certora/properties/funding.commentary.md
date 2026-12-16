@@ -1,6 +1,6 @@
 # Commentary: funding
 
 - Each rule calls one contract entry point directly (`crate::Contract::<fn>`), with an `e: Env` over arbitrary instance storage. The rule name is the property title.
-- Settings: `loop_iter` 3, `optimistic_loop` off, `rule_sanity` advanced, no token model. The bound of 3 covers the loop in `token::Client::transfer` that builds its 3-argument vector. With 2, every rule that reaches a transfer fails on the unwinding check.
-- Token calls are not followed: `transfer`, `try_transfer` and `balance` return arbitrary values and change nothing. No rule asserts token balances or transfer arguments.
-- `ed25519_verify` is a host call. The rules do not check signature validity (cryptography is out of scope on this backend).
+- Settings: `loop_iter` 3, `optimistic_loop` off, `rule_sanity` advanced. With `optimistic_loop` off, a bound that is too low causes a violated unwinding assertion, not a weaker pass.
+- For each rule, the `certora` feature replaces the token client with the token model (`soroban_token_model.rs`). `transfer`, `try_transfer` and `balance` move and read balances in the storage of the channel. The rules read these balances with `balance_of`. Each verdict assumes a standard SEP-41 token (accurate transfers, no fee, no hook, no call back into the channel). `try_transfer` can also refuse a transfer for no given reason, and then it changes nothing.
+- `ed25519_verify` is a host call that the prover does not model. The call completes and examines nothing. Thus, no rule can see the signature check.

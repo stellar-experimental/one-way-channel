@@ -2,6 +2,7 @@
 //! build selects exactly one unit's rules.
 //! The ungated modules are compiled with every unit.
 
+pub mod configuration;
 pub mod invariants;
 #[cfg(feature = "certora_unit_closing")]
 pub mod closing;

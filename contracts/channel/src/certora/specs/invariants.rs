@@ -1,4 +1,7 @@
-//! Structural invariants, assumed by every component's rules.
+//! Structural invariants. The `invariant_rules` module examines the constructor and the entry
+//! points that write each entry. The component rules show that the other entry points do not change
+//! these entries. No assertion rule of a component assumes the invariants. The two witness rules of
+//! `close` assume `withdrawn_non_negative`, to start from a reachable state.
 
 use crate::{Contract, DataKey};
 use soroban_sdk::Env;

@@ -61,7 +61,7 @@
     "functions": [
       "close"
     ],
-    "description": "After close, the close-effective ledger is set and is no later than the current ledger sequence, so the funder can refund the remainder immediately."
+    "description": "After close, the close-effective ledger has a value that is not more than the current ledger sequence. Thus, the funder can refund the remainder immediately. If no close was effective before the call, the value is equal to the current sequence."
   },
   {
     "title": "close_keeps_an_effective_close",
@@ -93,7 +93,7 @@
     "functions": [
       "close"
     ],
-    "description": "After close, the channel holds either nothing (the auto-refund went through) or exactly its balance minus the payout (the token refused the refund, the try_transfer design). Assumes a standard SEP-41 token (token model) and three different addresses for funder, recipient and channel."
+    "description": "After close, the channel holds nothing or its balance minus the payout. In the first case, the automatic refund moved the remaining balance out. In the second case, the token refused the refund or the funder is the channel. The rule assumes a standard SEP-41 token (token model) and a recipient that is not the channel."
   },
   {
     "title": "close_refunds_the_rest_to_funder",
@@ -102,5 +102,37 @@
       "close"
     ],
     "description": "close gives the funder exactly what left the channel beyond the payout: the whole remainder when the refund goes through, nothing when the token refuses it. Assumes a standard SEP-41 token (token model) and three different addresses for funder, recipient and channel."
+  },
+  {
+    "title": "settle_keeps_configuration",
+    "sort": "safety_property",
+    "functions": [
+      "settle"
+    ],
+    "description": "settle does not change the token, funder, recipient, commitment key or refund waiting period in storage. Thus, all later checks read the parties and the key that the funder authorized at deployment."
+  },
+  {
+    "title": "close_keeps_configuration",
+    "sort": "safety_property",
+    "functions": [
+      "close"
+    ],
+    "description": "close does not change the token, funder, recipient, commitment key or refund waiting period in storage. Thus, all later checks read the parties and the key that the funder authorized at deployment."
+  },
+  {
+    "title": "close_can_refund_the_remainder",
+    "sort": "safety_property",
+    "functions": [
+      "close"
+    ],
+    "description": "Reachability witness: an execution of close completes where the channel held more than the payout and holds nothing after the call. Thus, the automatic refund to the funder is live code. The rule assumes a standard SEP-41 token (token model), three different addresses for funder, recipient and channel, and a withdrawn amount that is not negative."
+  },
+  {
+    "title": "close_returns_when_the_refund_is_refused",
+    "sort": "attack_vector",
+    "functions": [
+      "close"
+    ],
+    "description": "Reachability witness: an execution of close completes with a positive payout and a positive balance in the channel after the call. The channel keeps a balance only when the refund did not go through. Thus, close can pay the recipient and complete when the token refuses the refund. The rule assumes a standard SEP-41 token (token model), three different addresses for funder, recipient and channel, and a withdrawn amount that is not negative."
   }
 ]

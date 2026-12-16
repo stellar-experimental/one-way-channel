@@ -1,6 +1,7 @@
 //! The rules for the `funding` component.
 
 use crate::certora::soroban_nondet::*;
+use crate::certora::specs::configuration::Configuration;
 use crate::certora::soroban_token_model::balance_of;
 use crate::{Contract, DataKey};
 use cvlr::prelude::*;
@@ -116,4 +117,40 @@ pub fn constructor_moves_amount_from_funder(e: Env, amount: i128, refund_waiting
     clog!(from_after, channel_after);
     cvlr_assert!(from_after == from_before - amount);
     cvlr_assert!(channel_after == channel_before + amount);
+}
+
+/// top_up does not change the token, funder, recipient, commitment key or refund waiting period that
+/// the channel keeps in storage.
+#[rule]
+pub fn top_up_keeps_configuration(e: Env, amount: i128) {
+    let before = Configuration::read(&e);
+    clog!(amount, before.refund_waiting_period);
+    Contract::top_up(&e, amount);
+    let after = Configuration::read(&e);
+    let token_kept = after.token == before.token;
+    let from_kept = after.from == before.from;
+    let to_kept = after.to == before.to;
+    let key_kept = after.commitment_key == before.commitment_key;
+    clog!(token_kept, from_kept, to_kept, key_kept, after.refund_waiting_period);
+    cvlr_assert!(token_kept);
+    cvlr_assert!(from_kept);
+    cvlr_assert!(to_kept);
+    cvlr_assert!(key_kept);
+    cvlr_assert!(after.refund_waiting_period == before.refund_waiting_period);
+}
+
+/// After __constructor on a new instance, the withdrawn amount is 0 and the channel has no record
+/// of a close. `__constructor` runs one time, at deploy, on an empty instance. Thus, the two
+/// entries do not exist before the call.
+#[rule]
+pub fn constructor_starts_with_nothing_withdrawn_and_no_close(e: Env, amount: i128, refund_waiting_period: u32) {
+    cvlr_assume!(!e.storage().instance().has(&DataKey::WithdrawnAmount));
+    cvlr_assume!(!e.storage().instance().has(&DataKey::CloseEffectiveAtLedger));
+    clog!(amount, refund_waiting_period);
+    Contract::__constructor(&e, nondet_address(), nondet_address(), nondet_bytesn_32(), nondet_address(), amount, refund_waiting_period);
+    let withdrawn = Contract::withdrawn(&e);
+    let close_after = Contract::close_effective_at_ledger(&e);
+    clog!(withdrawn, close_after);
+    cvlr_assert!(withdrawn == 0);
+    cvlr_assert!(close_after.is_none());
 }

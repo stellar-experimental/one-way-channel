@@ -62,5 +62,21 @@
       "__constructor"
     ],
     "description": "__constructor moves exactly the initial `amount` of `token` from `from` to the channel. Assumes a standard SEP-41 token (token model) and a funder that is not the channel."
+  },
+  {
+    "title": "top_up_keeps_configuration",
+    "sort": "safety_property",
+    "functions": [
+      "top_up"
+    ],
+    "description": "top_up does not change the token, funder, recipient, commitment key or refund waiting period in storage. Thus, all later checks read the parties and the key that the funder authorized at deployment."
+  },
+  {
+    "title": "constructor_starts_with_nothing_withdrawn_and_no_close",
+    "sort": "safety_property",
+    "functions": [
+      "__constructor"
+    ],
+    "description": "On a new instance, __constructor leaves the withdrawn amount at 0 and records no close-effective ledger. If not, the first payout to the recipient could be less, or the funder could refund at once without close_start and the waiting period."
   }
 ]

@@ -54,5 +54,29 @@
       "refund"
     ],
     "description": "A successful refund moves the channel's whole token balance to the funder and leaves the channel empty. Assumes a standard SEP-41 token (token model) and a funder that is not the channel."
+  },
+  {
+    "title": "close_start_preserves_withdrawn_and_balances",
+    "sort": "safety_property",
+    "functions": [
+      "close_start"
+    ],
+    "description": "A successful close_start does not change the withdrawn amount. It also does not change the token balances of the channel, the funder and the recipient. This rule is the close_start step of the withdrawn_non_negative invariant. It assumes a standard SEP-41 token (token model)."
+  },
+  {
+    "title": "close_start_keeps_configuration",
+    "sort": "safety_property",
+    "functions": [
+      "close_start"
+    ],
+    "description": "A successful close_start does not change the token, funder, recipient, commitment key or refund waiting period in storage. Thus, all later checks read the parties and the key that the funder authorized at deployment."
+  },
+  {
+    "title": "refund_keeps_configuration",
+    "sort": "safety_property",
+    "functions": [
+      "refund"
+    ],
+    "description": "A successful refund does not change the token, funder, recipient, commitment key or refund waiting period in storage. Thus, all later checks read the parties and the key that the funder authorized at deployment."
   }
 ]
