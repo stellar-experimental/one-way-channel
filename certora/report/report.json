@@ -8,13 +8,14 @@
       "loop_iter": 3,
       "optimistic_loop": false,
       "rule_sanity": "advanced",
-      "token_model": false
-    }
+      "token_model": true
+    },
+    "solvers": "z3 5.5.0, cvc5 1.4.2, bitwuzla 0.11.1 (bitwuzla only in the settle_pays_the_difference run and the mutation checks)"
   },
   "totals": {
-    "properties": 22,
-    "rules": 24,
-    "GOOD": 24,
+    "properties": 29,
+    "rules": 31,
+    "GOOD": 31,
     "BAD": 0,
     "VACUOUS": 0,
     "TIMEOUT": 0,
@@ -53,6 +54,15 @@
       "constructor_stores_configuration",
       "top_up_preserves_channel_state",
       "refund_preserves_withdrawal_record"
+    ],
+    "Token movements": [
+      "top_up_moves_amount_from_funder",
+      "constructor_moves_amount_from_funder",
+      "settle_pays_the_difference",
+      "close_pays_the_difference",
+      "close_leaves_the_channel_empty_or_unrefunded",
+      "close_refunds_the_rest_to_funder",
+      "refund_sends_whole_balance_to_funder"
     ]
   },
   "properties": [
@@ -87,7 +97,7 @@
           "sanity": "VERIFIED"
         }
       ],
-      "job": "certora_out/invariant_rules/emv-1-certora-08-Dec--17-22/Reports"
+      "job": "certora_out/invariant_rules/emv-4-certora-15-Dec--20-53/Reports"
     },
     {
       "title": "top_up_requires_funder_auth",
@@ -106,7 +116,7 @@
           "sanity": "VERIFIED"
         }
       ],
-      "job": "certora_out/funding/emv-1-certora-08-Dec--17-22/Reports"
+      "job": "certora_out/funding/emv-3-certora-15-Dec--20-54/Reports"
     },
     {
       "title": "top_up_rejects_negative_amount",
@@ -125,7 +135,7 @@
           "sanity": "VERIFIED"
         }
       ],
-      "job": "certora_out/funding/emv-1-certora-08-Dec--17-22/Reports"
+      "job": "certora_out/funding/emv-3-certora-15-Dec--20-54/Reports"
     },
     {
       "title": "top_up_preserves_channel_state",
@@ -144,7 +154,7 @@
           "sanity": "VERIFIED"
         }
       ],
-      "job": "certora_out/funding/emv-1-certora-08-Dec--17-22/Reports"
+      "job": "certora_out/funding/emv-3-certora-15-Dec--20-54/Reports"
     },
     {
       "title": "constructor_requires_funder_auth",
@@ -163,7 +173,7 @@
           "sanity": "VERIFIED"
         }
       ],
-      "job": "certora_out/funding/emv-1-certora-08-Dec--17-22/Reports"
+      "job": "certora_out/funding/emv-3-certora-15-Dec--20-54/Reports"
     },
     {
       "title": "constructor_stores_configuration",
@@ -182,7 +192,7 @@
           "sanity": "VERIFIED"
         }
       ],
-      "job": "certora_out/funding/emv-1-certora-08-Dec--17-22/Reports"
+      "job": "certora_out/funding/emv-3-certora-15-Dec--20-54/Reports"
     },
     {
       "title": "constructor_rejects_negative_amount",
@@ -201,7 +211,7 @@
           "sanity": "VERIFIED"
         }
       ],
-      "job": "certora_out/funding/emv-1-certora-08-Dec--17-22/Reports"
+      "job": "certora_out/funding/emv-3-certora-15-Dec--20-54/Reports"
     },
     {
       "title": "settle_requires_recipient_auth",
@@ -220,7 +230,7 @@
           "sanity": "VERIFIED"
         }
       ],
-      "job": "certora_out/withdrawal/emv-1-certora-08-Dec--17-22/Reports"
+      "job": "certora_out/withdrawal/emv-3-certora-15-Dec--20-55/Reports"
     },
     {
       "title": "close_requires_recipient_auth",
@@ -239,7 +249,7 @@
           "sanity": "VERIFIED"
         }
       ],
-      "job": "certora_out/withdrawal/emv-1-certora-08-Dec--17-22/Reports"
+      "job": "certora_out/withdrawal/emv-3-certora-15-Dec--20-55/Reports"
     },
     {
       "title": "settle_rejects_negative_amount",
@@ -258,7 +268,7 @@
           "sanity": "VERIFIED"
         }
       ],
-      "job": "certora_out/withdrawal/emv-1-certora-08-Dec--17-22/Reports"
+      "job": "certora_out/withdrawal/emv-3-certora-15-Dec--20-55/Reports"
     },
     {
       "title": "close_rejects_negative_amount",
@@ -277,7 +287,7 @@
           "sanity": "VERIFIED"
         }
       ],
-      "job": "certora_out/withdrawal/emv-1-certora-08-Dec--17-22/Reports"
+      "job": "certora_out/withdrawal/emv-3-certora-15-Dec--20-55/Reports"
     },
     {
       "title": "settle_records_cumulative_withdrawal",
@@ -285,7 +295,7 @@
       "functions": [
         "settle"
       ],
-      "description": "After settle with commitment amount A, the recorded withdrawn amount is max(withdrawn before, A): the record never decreases, so the next payout (A' - withdrawn) of an old or repeated commitment is never positive, and the record never exceeds the highest commitment redeemed. The token transfer amount itself is not checked (no token model).",
+      "description": "After settle with commitment amount A, the recorded withdrawn amount is max(withdrawn before, A): the record never decreases, so the next payout (A' - withdrawn) of an old or repeated commitment is never positive, and the record never exceeds the highest commitment redeemed. The transfer amount is checked by settle_pays_the_difference.",
       "component": "withdrawal",
       "group": "Withdrawal accounting",
       "rules": [
@@ -296,7 +306,7 @@
           "sanity": "VERIFIED"
         }
       ],
-      "job": "certora_out/withdrawal/emv-1-certora-08-Dec--17-22/Reports"
+      "job": "certora_out/withdrawal/emv-3-certora-15-Dec--20-55/Reports"
     },
     {
       "title": "close_records_cumulative_withdrawal",
@@ -315,7 +325,7 @@
           "sanity": "VERIFIED"
         }
       ],
-      "job": "certora_out/withdrawal/emv-1-certora-08-Dec--17-22/Reports"
+      "job": "certora_out/withdrawal/emv-3-certora-15-Dec--20-55/Reports"
     },
     {
       "title": "settle_preserves_close_state",
@@ -334,7 +344,7 @@
           "sanity": "VERIFIED"
         }
       ],
-      "job": "certora_out/withdrawal/emv-1-certora-08-Dec--17-22/Reports"
+      "job": "certora_out/withdrawal/emv-3-certora-15-Dec--20-55/Reports"
     },
     {
       "title": "close_makes_close_effective_now",
@@ -353,7 +363,7 @@
           "sanity": "VERIFIED"
         }
       ],
-      "job": "certora_out/withdrawal/emv-1-certora-08-Dec--17-22/Reports"
+      "job": "certora_out/withdrawal/emv-3-certora-15-Dec--20-55/Reports"
     },
     {
       "title": "close_keeps_an_effective_close",
@@ -372,7 +382,7 @@
           "sanity": "VERIFIED"
         }
       ],
-      "job": "certora_out/withdrawal/emv-1-certora-08-Dec--17-22/Reports"
+      "job": "certora_out/withdrawal/emv-3-certora-15-Dec--20-55/Reports"
     },
     {
       "title": "close_start_requires_funder_auth",
@@ -391,7 +401,7 @@
           "sanity": "VERIFIED"
         }
       ],
-      "job": "certora_out/closing/emv-1-certora-08-Dec--17-25/Reports"
+      "job": "certora_out/closing/emv-3-certora-15-Dec--21-04/Reports"
     },
     {
       "title": "refund_requires_funder_auth",
@@ -410,7 +420,7 @@
           "sanity": "VERIFIED"
         }
       ],
-      "job": "certora_out/closing/emv-1-certora-08-Dec--17-25/Reports"
+      "job": "certora_out/closing/emv-3-certora-15-Dec--21-04/Reports"
     },
     {
       "title": "refund_only_after_close_is_effective",
@@ -429,7 +439,7 @@
           "sanity": "VERIFIED"
         }
       ],
-      "job": "certora_out/closing/emv-1-certora-08-Dec--17-25/Reports"
+      "job": "certora_out/closing/emv-3-certora-15-Dec--21-04/Reports"
     },
     {
       "title": "close_start_gives_full_waiting_period",
@@ -448,7 +458,7 @@
           "sanity": "VERIFIED"
         }
       ],
-      "job": "certora_out/closing/emv-1-certora-08-Dec--17-25/Reports"
+      "job": "certora_out/closing/emv-3-certora-15-Dec--21-04/Reports"
     },
     {
       "title": "close_start_cannot_reopen_effective_close",
@@ -467,7 +477,7 @@
           "sanity": "VERIFIED"
         }
       ],
-      "job": "certora_out/closing/emv-1-certora-08-Dec--17-25/Reports"
+      "job": "certora_out/closing/emv-3-certora-15-Dec--21-04/Reports"
     },
     {
       "title": "refund_preserves_withdrawal_record",
@@ -486,7 +496,140 @@
           "sanity": "VERIFIED"
         }
       ],
-      "job": "certora_out/closing/emv-1-certora-08-Dec--17-25/Reports"
+      "job": "certora_out/closing/emv-3-certora-15-Dec--21-04/Reports"
+    },
+    {
+      "title": "top_up_moves_amount_from_funder",
+      "sort": "safety_property",
+      "functions": [
+        "top_up"
+      ],
+      "description": "top_up moves exactly `amount` of the channel's token from the funder to the channel. Assumes a standard SEP-41 token (token model) and a funder that is not the channel.",
+      "component": "funding",
+      "group": "Token movements",
+      "rules": [
+        {
+          "rule": "top_up_moves_amount_from_funder",
+          "verdict": "VERIFIED",
+          "outcome": "GOOD",
+          "sanity": "VERIFIED"
+        }
+      ],
+      "job": "certora_out/funding/emv-4-certora-15-Dec--21-05/Reports"
+    },
+    {
+      "title": "constructor_moves_amount_from_funder",
+      "sort": "safety_property",
+      "functions": [
+        "__constructor"
+      ],
+      "description": "__constructor moves exactly the initial `amount` of `token` from `from` to the channel. Assumes a standard SEP-41 token (token model) and a funder that is not the channel.",
+      "component": "funding",
+      "group": "Token movements",
+      "rules": [
+        {
+          "rule": "constructor_moves_amount_from_funder",
+          "verdict": "VERIFIED",
+          "outcome": "GOOD",
+          "sanity": "VERIFIED"
+        }
+      ],
+      "job": "certora_out/funding/emv-4-certora-15-Dec--21-05/Reports"
+    },
+    {
+      "title": "settle_pays_the_difference",
+      "sort": "safety_property",
+      "functions": [
+        "settle"
+      ],
+      "description": "settle moves exactly max(0, amount - withdrawn before) of the channel's token from the channel to the recipient, so a commitment never pays twice. Assumes a standard SEP-41 token (token model) and a recipient that is not the channel.",
+      "component": "withdrawal",
+      "group": "Token movements",
+      "rules": [
+        {
+          "rule": "settle_pays_the_difference",
+          "verdict": "VERIFIED",
+          "outcome": "GOOD",
+          "sanity": "VERIFIED"
+        }
+      ],
+      "job": "certora_out/withdrawal/emv-6-certora-16-Dec--12-24/Reports"
+    },
+    {
+      "title": "close_pays_the_difference",
+      "sort": "safety_property",
+      "functions": [
+        "close"
+      ],
+      "description": "close moves exactly max(0, amount - withdrawn before) of the channel's token to the recipient. Assumes a standard SEP-41 token (token model) and three different addresses for funder, recipient and channel.",
+      "component": "withdrawal",
+      "group": "Token movements",
+      "rules": [
+        {
+          "rule": "close_pays_the_difference",
+          "verdict": "VERIFIED",
+          "outcome": "GOOD",
+          "sanity": "VERIFIED"
+        }
+      ],
+      "job": "certora_out/withdrawal/emv-5-certora-15-Dec--23-16/Reports"
+    },
+    {
+      "title": "close_leaves_the_channel_empty_or_unrefunded",
+      "sort": "safety_property",
+      "functions": [
+        "close"
+      ],
+      "description": "After close, the channel holds either nothing (the auto-refund went through) or exactly its balance minus the payout (the token refused the refund, the try_transfer design). Assumes a standard SEP-41 token (token model) and three different addresses for funder, recipient and channel.",
+      "component": "withdrawal",
+      "group": "Token movements",
+      "rules": [
+        {
+          "rule": "close_leaves_the_channel_empty_or_unrefunded",
+          "verdict": "VERIFIED",
+          "outcome": "GOOD",
+          "sanity": "VERIFIED"
+        }
+      ],
+      "job": "certora_out/withdrawal/emv-5-certora-15-Dec--23-16/Reports"
+    },
+    {
+      "title": "close_refunds_the_rest_to_funder",
+      "sort": "safety_property",
+      "functions": [
+        "close"
+      ],
+      "description": "close gives the funder exactly what left the channel beyond the payout: the whole remainder when the refund goes through, nothing when the token refuses it. Assumes a standard SEP-41 token (token model) and three different addresses for funder, recipient and channel.",
+      "component": "withdrawal",
+      "group": "Token movements",
+      "rules": [
+        {
+          "rule": "close_refunds_the_rest_to_funder",
+          "verdict": "VERIFIED",
+          "outcome": "GOOD",
+          "sanity": "VERIFIED"
+        }
+      ],
+      "job": "certora_out/withdrawal/emv-5-certora-15-Dec--23-16/Reports"
+    },
+    {
+      "title": "refund_sends_whole_balance_to_funder",
+      "sort": "safety_property",
+      "functions": [
+        "refund"
+      ],
+      "description": "A successful refund moves the channel's whole token balance to the funder and leaves the channel empty. Assumes a standard SEP-41 token (token model) and a funder that is not the channel.",
+      "component": "closing",
+      "group": "Token movements",
+      "rules": [
+        {
+          "rule": "refund_sends_whole_balance_to_funder",
+          "verdict": "VERIFIED",
+          "outcome": "GOOD",
+          "sanity": "VERIFIED"
+        }
+      ],
+      "job": "certora_out/closing/emv-4-certora-15-Dec--21-14/Reports"
     }
   ],
   "mutation_checks": [
@@ -505,6 +648,30 @@
     {
       "mutation": "refund: allow one ledger early",
       "caught_by": "refund_only_after_close_is_effective"
+    },
+    {
+      "mutation": "top_up: transfer amount - 1",
+      "caught_by": "top_up_moves_amount_from_funder, constructor_moves_amount_from_funder"
+    },
+    {
+      "mutation": "settle: transfer amount instead of payout",
+      "caught_by": "settle_pays_the_difference"
+    },
+    {
+      "mutation": "close: transfer amount instead of payout",
+      "caught_by": "close_pays_the_difference"
+    },
+    {
+      "mutation": "close: auto-refund balance - 1",
+      "caught_by": "close_leaves_the_channel_empty_or_unrefunded"
+    },
+    {
+      "mutation": "close: auto-refund to the recipient",
+      "caught_by": "close_refunds_the_rest_to_funder"
+    },
+    {
+      "mutation": "refund: send the balance to the recipient",
+      "caught_by": "refund_sends_whole_balance_to_funder"
     }
   ]
 }

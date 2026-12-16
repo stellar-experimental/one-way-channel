@@ -17,22 +17,35 @@
     ],
     "constructor_rejects_negative_amount": [
       "constructor_rejects_negative_amount"
+    ],
+    "top_up_moves_amount_from_funder": [
+      "top_up_moves_amount_from_funder"
+    ],
+    "constructor_moves_amount_from_funder": [
+      "constructor_moves_amount_from_funder"
     ]
   },
   "expected_failures": {},
   "settings": {
     "loop_iter": 3,
     "optimistic_loop": false,
-    "token_model": false,
+    "token_model": true,
     "rule_sanity": "advanced",
     "loop_iter_reason": "token::Client::transfer builds its 3-argument vector with a zip loop (SDK code); 2 unwinds short of it"
   },
   "prover": {
     "mode": "local",
     "certora_prover_commit": "b65ac9c (Certora/CertoraProver master, 2026-11-30)",
-    "reports": "certora_out/funding/emv-1-certora-08-Dec--17-22/Reports"
+    "reports": [
+      "certora_out/funding/emv-3-certora-15-Dec--20-54/Reports",
+      "certora_out/funding/emv-4-certora-15-Dec--21-05/Reports"
+    ]
   },
   "verdicts": {
+    "constructor_moves_amount_from_funder": {
+      "verdict": "VERIFIED",
+      "sanity": "VERIFIED"
+    },
     "constructor_rejects_negative_amount": {
       "verdict": "VERIFIED",
       "sanity": "VERIFIED"
@@ -42,6 +55,10 @@
       "sanity": "VERIFIED"
     },
     "constructor_stores_configuration": {
+      "verdict": "VERIFIED",
+      "sanity": "VERIFIED"
+    },
+    "top_up_moves_amount_from_funder": {
       "verdict": "VERIFIED",
       "sanity": "VERIFIED"
     },

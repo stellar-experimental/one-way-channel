@@ -17,20 +17,26 @@
     ],
     "refund_preserves_withdrawal_record": [
       "refund_preserves_withdrawal_record"
+    ],
+    "refund_sends_whole_balance_to_funder": [
+      "refund_sends_whole_balance_to_funder"
     ]
   },
   "expected_failures": {},
   "settings": {
     "loop_iter": 3,
     "optimistic_loop": false,
-    "token_model": false,
+    "token_model": true,
     "rule_sanity": "advanced",
     "loop_iter_reason": "token::Client::transfer builds its 3-argument vector with a zip loop (SDK code); 2 unwinds short of it"
   },
   "prover": {
     "mode": "local",
     "certora_prover_commit": "b65ac9c (Certora/CertoraProver master, 2026-11-30)",
-    "reports": "certora_out/closing/emv-1-certora-08-Dec--17-25/Reports"
+    "reports": [
+      "certora_out/closing/emv-3-certora-15-Dec--21-04/Reports",
+      "certora_out/closing/emv-4-certora-15-Dec--21-14/Reports"
+    ]
   },
   "verdicts": {
     "close_start_cannot_reopen_effective_close": {
@@ -54,6 +60,10 @@
       "sanity": "VERIFIED"
     },
     "refund_requires_funder_auth": {
+      "verdict": "VERIFIED",
+      "sanity": "VERIFIED"
+    },
+    "refund_sends_whole_balance_to_funder": {
       "verdict": "VERIFIED",
       "sanity": "VERIFIED"
     }
