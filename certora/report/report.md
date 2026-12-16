@@ -90,16 +90,16 @@ There were no dependency moves and no edits to the contract's logic.
 
 ## Run times
 
-The token model makes the transfer rules slow. The prover races z3, cvc5 and bitwuzla on each query, and bitwuzla 0.11.1 cut the `settle` proof by a factor of about 6.
+The token model makes the transfer rules slow. The prover races z3, cvc5 and bitwuzla on each query. Bitwuzla 0.11.1 makes the transfer proofs 1.7 to 5.8 times faster.
 
 | Rule | Without bitwuzla | With bitwuzla |
 |---|---|---|
 | `settle_pays_the_difference` | 25 min | 4.4 min |
-| `close_pays_the_difference` | 82 min | not measured |
-| `close_leaves_the_channel_empty_or_unrefunded` | 2 h 3 min | not measured |
-| `close_refunds_the_rest_to_funder` | 5 h 3 min | not measured |
+| `close_pays_the_difference` | 82 min | 49 min |
+| `close_leaves_the_channel_empty_or_unrefunded` | 2 h 3 min | 38 min |
+| `close_refunds_the_rest_to_funder` | 5 h 3 min | 1 h 14 min |
 
-The other 27 rules each took under 9 minutes without bitwuzla. The `close` rules ran together in one container, and the `settle` times come from two back-to-back runs on the same machine.
+The other 27 rules each took under 9 minutes without bitwuzla. Both `close` runs put the 3 rules together in one container. The `settle` times come from two back-to-back runs on the same machine.
 
 ## How to re-run
 

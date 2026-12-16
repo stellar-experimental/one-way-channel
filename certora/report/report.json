@@ -10,7 +10,7 @@
       "rule_sanity": "advanced",
       "token_model": true
     },
-    "solvers": "z3 5.5.0, cvc5 1.4.2, bitwuzla 0.11.1 (bitwuzla only in the settle_pays_the_difference run and the mutation checks)"
+    "solvers": "z3 5.5.0, cvc5 1.4.2, bitwuzla 0.11.1 (bitwuzla in the settle_pays_the_difference and close_* transfer runs and the token-model mutation checks)"
   },
   "totals": {
     "properties": 29,
@@ -572,7 +572,7 @@
           "sanity": "VERIFIED"
         }
       ],
-      "job": "certora_out/withdrawal/emv-5-certora-15-Dec--23-16/Reports"
+      "job": "certora_out/withdrawal/emv-12-certora-16-Dec--14-21/Reports"
     },
     {
       "title": "close_leaves_the_channel_empty_or_unrefunded",
@@ -591,7 +591,7 @@
           "sanity": "VERIFIED"
         }
       ],
-      "job": "certora_out/withdrawal/emv-5-certora-15-Dec--23-16/Reports"
+      "job": "certora_out/withdrawal/emv-12-certora-16-Dec--14-21/Reports"
     },
     {
       "title": "close_refunds_the_rest_to_funder",
@@ -610,7 +610,7 @@
           "sanity": "VERIFIED"
         }
       ],
-      "job": "certora_out/withdrawal/emv-5-certora-15-Dec--23-16/Reports"
+      "job": "certora_out/withdrawal/emv-12-certora-16-Dec--14-21/Reports"
     },
     {
       "title": "refund_sends_whole_balance_to_funder",
