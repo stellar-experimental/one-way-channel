@@ -1,0 +1,106 @@
+[
+  {
+    "title": "settle_requires_recipient_auth",
+    "sort": "safety_property",
+    "functions": [
+      "settle"
+    ],
+    "description": "settle succeeds only when the stored recipient (DataKey::To) authorized the call; otherwise a third party holding a commitment could trigger payouts on the recipient's behalf."
+  },
+  {
+    "title": "close_requires_recipient_auth",
+    "sort": "safety_property",
+    "functions": [
+      "close"
+    ],
+    "description": "close succeeds only when the stored recipient authorized the call; otherwise anyone could close the channel and trigger the refund to the funder."
+  },
+  {
+    "title": "settle_rejects_negative_amount",
+    "sort": "safety_property",
+    "functions": [
+      "settle"
+    ],
+    "description": "settle succeeds only with a non-negative commitment amount."
+  },
+  {
+    "title": "close_rejects_negative_amount",
+    "sort": "safety_property",
+    "functions": [
+      "close"
+    ],
+    "description": "close succeeds only with a non-negative commitment amount."
+  },
+  {
+    "title": "settle_records_cumulative_withdrawal",
+    "sort": "safety_property",
+    "functions": [
+      "settle"
+    ],
+    "description": "After settle with commitment amount A, the recorded withdrawn amount is max(withdrawn before, A): the record never decreases, so the next payout (A' - withdrawn) of an old or repeated commitment is never positive, and the record never exceeds the highest commitment redeemed. The transfer amount is checked by settle_pays_the_difference."
+  },
+  {
+    "title": "close_records_cumulative_withdrawal",
+    "sort": "safety_property",
+    "functions": [
+      "close"
+    ],
+    "description": "After close with commitment amount A, the recorded withdrawn amount is max(withdrawn before, A), with the same consequences and the same limit as for settle."
+  },
+  {
+    "title": "settle_preserves_close_state",
+    "sort": "safety_property",
+    "functions": [
+      "settle"
+    ],
+    "description": "settle leaves the close-effective ledger unchanged; a partial withdrawal must not open, close or delay the channel."
+  },
+  {
+    "title": "close_makes_close_effective_now",
+    "sort": "safety_property",
+    "functions": [
+      "close"
+    ],
+    "description": "After close, the close-effective ledger is set and is no later than the current ledger sequence, so the funder can refund the remainder immediately."
+  },
+  {
+    "title": "close_keeps_an_effective_close",
+    "sort": "safety_property",
+    "functions": [
+      "close"
+    ],
+    "description": "If the close was already effective before close (effective ledger <= current sequence), close leaves the effective ledger unchanged, so repeated closes after the channel closed do not move the recorded close ledger."
+  },
+  {
+    "title": "settle_pays_the_difference",
+    "sort": "safety_property",
+    "functions": [
+      "settle"
+    ],
+    "description": "settle moves exactly max(0, amount - withdrawn before) of the channel's token from the channel to the recipient, so a commitment never pays twice. Assumes a standard SEP-41 token (token model) and a recipient that is not the channel."
+  },
+  {
+    "title": "close_pays_the_difference",
+    "sort": "safety_property",
+    "functions": [
+      "close"
+    ],
+    "description": "close moves exactly max(0, amount - withdrawn before) of the channel's token to the recipient. Assumes a standard SEP-41 token (token model) and three different addresses for funder, recipient and channel."
+  },
+  {
+    "title": "close_leaves_the_channel_empty_or_unrefunded",
+    "sort": "safety_property",
+    "functions": [
+      "close"
+    ],
+    "description": "After close, the channel holds either nothing (the auto-refund went through) or exactly its balance minus the payout (the token refused the refund, the try_transfer design). Assumes a standard SEP-41 token (token model) and three different addresses for funder, recipient and channel."
+  },
+  {
+    "title": "close_refunds_the_rest_to_funder",
+    "sort": "safety_property",
+    "functions": [
+      "close"
+    ],
+    "description": "close gives the funder exactly what left the channel beyond the payout: the whole remainder when the refund goes through, nothing when the token refuses it. Assumes a standard SEP-41 token (token model) and three different addresses for funder, recipient and channel."
+  }
+]

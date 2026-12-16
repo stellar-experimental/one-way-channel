@@ -1,0 +1,3 @@
+[
+  {"title": "withdrawn_non_negative", "sort": "invariant", "functions": ["__constructor", "settle", "close"], "description": "On an initialized channel (DataKey::From present), the withdrawn amount is never negative. Writers of WithdrawnAmount: settle and close, which store only a non-negative commitment amount."}
+]

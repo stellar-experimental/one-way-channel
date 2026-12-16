@@ -1,0 +1,58 @@
+[
+  {
+    "title": "close_start_requires_funder_auth",
+    "sort": "safety_property",
+    "functions": [
+      "close_start"
+    ],
+    "description": "close_start succeeds only when the stored funder authorized the call; otherwise anyone could start the countdown that lets the funder take the balance back."
+  },
+  {
+    "title": "refund_requires_funder_auth",
+    "sort": "safety_property",
+    "functions": [
+      "refund"
+    ],
+    "description": "refund succeeds only when the stored funder authorized the call."
+  },
+  {
+    "title": "refund_only_after_close_is_effective",
+    "sort": "safety_property",
+    "functions": [
+      "refund"
+    ],
+    "description": "refund succeeds only when a close-effective ledger is recorded and the current ledger sequence has reached it; otherwise the funder could reclaim funds before the recipient had the waiting period to settle."
+  },
+  {
+    "title": "close_start_gives_full_waiting_period",
+    "sort": "safety_property",
+    "functions": [
+      "close_start"
+    ],
+    "description": "After close_start, the close-effective ledger is the current sequence plus refund_waiting_period (saturating), so the recipient always gets the full waiting period from the moment the close is announced."
+  },
+  {
+    "title": "close_start_cannot_reopen_effective_close",
+    "sort": "attack_vector",
+    "functions": [
+      "close_start"
+    ],
+    "description": "close_start called after the close is already effective could move the effective ledger into the future and block refunds or change the channel's recorded state; it must only succeed when no close is effective yet."
+  },
+  {
+    "title": "refund_preserves_withdrawal_record",
+    "sort": "safety_property",
+    "functions": [
+      "refund"
+    ],
+    "description": "refund leaves the withdrawn amount and the close-effective ledger unchanged."
+  },
+  {
+    "title": "refund_sends_whole_balance_to_funder",
+    "sort": "safety_property",
+    "functions": [
+      "refund"
+    ],
+    "description": "A successful refund moves the channel's whole token balance to the funder and leaves the channel empty. Assumes a standard SEP-41 token (token model) and a funder that is not the channel."
+  }
+]

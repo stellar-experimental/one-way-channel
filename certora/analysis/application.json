@@ -1,0 +1,94 @@
+{
+  "application_type": "Payment channel",
+  "description": "A unidirectional payment channel. A funder deposits a SEP-41 token into the channel and signs off-chain ed25519 commitments for a cumulative amount; the recipient redeems the latest commitment with settle or close. The funder can start a delayed close and, after a waiting period, refund whatever balance remains.",
+  "design_document": "README.md",
+  "contracts": [
+    {
+      "name": "Channel",
+      "contract_type": "Contract",
+      "package": "channel",
+      "role": "Contract under verification. Holds the channel's token balance and configuration."
+    }
+  ],
+  "storage": [
+    {"key": "DataKey::Token", "durability": "instance", "value_type": "Address", "role": "SEP-41 token of the channel.", "written_by": ["__constructor"], "removed_by": []},
+    {"key": "DataKey::From", "durability": "instance", "value_type": "Address", "role": "Funder. Authorizes top_up, close_start and refund; receives refunds.", "written_by": ["__constructor"], "removed_by": []},
+    {"key": "DataKey::CommitmentKey", "durability": "instance", "value_type": "BytesN<32>", "role": "ed25519 public key that must sign every commitment.", "written_by": ["__constructor"], "removed_by": []},
+    {"key": "DataKey::To", "durability": "instance", "value_type": "Address", "role": "Recipient. Authorizes settle and close; receives payouts.", "written_by": ["__constructor"], "removed_by": []},
+    {"key": "DataKey::RefundWaitingPeriod", "durability": "instance", "value_type": "u32", "role": "Ledgers between close_start and the earliest refund.", "written_by": ["__constructor"], "removed_by": []},
+    {"key": "DataKey::WithdrawnAmount", "durability": "instance", "value_type": "i128", "role": "Cumulative amount paid to the recipient; absent means zero.", "written_by": ["settle", "close"], "removed_by": []},
+    {"key": "DataKey::CloseEffectiveAtLedger", "durability": "instance", "value_type": "u32", "role": "Ledger at which the close is effective and refund is allowed; absent means the channel is open.", "written_by": ["close_start", "close"], "removed_by": []}
+  ],
+  "external_actors": [
+    {
+      "name": "Token",
+      "role": "SEP-41 token contract stored under DataKey::Token. Holds the channel's balance.",
+      "assumptions": [
+        "transfer moves exactly the amount from the sender to the receiver, or fails the invocation.",
+        "balance returns the holder's current balance.",
+        "try_transfer either performs the transfer or returns an error without side effects."
+      ]
+    },
+    {
+      "name": "Funder",
+      "role": "Address under DataKey::From.",
+      "assumptions": ["Keeps the commitment signing key secret."]
+    },
+    {
+      "name": "Recipient",
+      "role": "Address under DataKey::To.",
+      "assumptions": ["Monitors Close events and settles or closes before refund."]
+    }
+  ],
+  "components": [
+    {
+      "module": "funding",
+      "description": "Opens the channel with its configuration and an initial deposit, and lets the funder deposit more.",
+      "functions": ["__constructor", "top_up"],
+      "storage_reads": ["DataKey::From", "DataKey::Token"],
+      "storage_writes": ["DataKey::Token", "DataKey::From", "DataKey::CommitmentKey", "DataKey::To", "DataKey::RefundWaitingPeriod"],
+      "requirements": [
+        "The implementation must reject a negative amount.",
+        "The implementation must require the funder's authorization for every deposit.",
+        "The implementation must move exactly the deposited amount from the funder to the channel."
+      ],
+      "external_calls": [{"actor": "Token", "functions": ["transfer"]}]
+    },
+    {
+      "module": "withdrawal",
+      "description": "Pays the recipient the difference between a signed cumulative commitment and the amount already withdrawn. close also marks the channel closed and tries to refund the rest to the funder.",
+      "functions": ["settle", "close"],
+      "storage_reads": ["DataKey::To", "DataKey::From", "DataKey::CommitmentKey", "DataKey::WithdrawnAmount", "DataKey::CloseEffectiveAtLedger", "DataKey::Token"],
+      "storage_writes": ["DataKey::WithdrawnAmount", "DataKey::CloseEffectiveAtLedger"],
+      "requirements": [
+        "The implementation must require the recipient's authorization and a valid commitment signature.",
+        "The implementation must never pay out more than the commitment amount in total.",
+        "The implementation must never decrease the recorded withdrawn amount.",
+        "The implementation must make close effective no later than the current ledger."
+      ],
+      "external_calls": [{"actor": "Token", "functions": ["transfer", "try_transfer", "balance"]}]
+    },
+    {
+      "module": "closing",
+      "description": "Lets the funder start a delayed close and, once it is effective, reclaim the remaining balance.",
+      "functions": ["close_start", "refund"],
+      "storage_reads": ["DataKey::From", "DataKey::RefundWaitingPeriod", "DataKey::CloseEffectiveAtLedger", "DataKey::Token"],
+      "storage_writes": ["DataKey::CloseEffectiveAtLedger"],
+      "requirements": [
+        "The implementation must require the funder's authorization.",
+        "The implementation must not let refund run before the close is effective.",
+        "The implementation must not let close_start postpone a close that is already effective."
+      ],
+      "external_calls": [{"actor": "Token", "functions": ["transfer", "balance"]}]
+    },
+    {
+      "module": "views",
+      "description": "Read-only getters and the commitment-bytes helper.",
+      "functions": ["token", "from", "to", "refund_waiting_period", "balance", "deposited", "withdrawn", "prepare_commitment"],
+      "storage_reads": ["DataKey::Token", "DataKey::From", "DataKey::To", "DataKey::RefundWaitingPeriod", "DataKey::WithdrawnAmount"],
+      "storage_writes": [],
+      "requirements": ["The implementation must not write storage or move funds."],
+      "external_calls": [{"actor": "Token", "functions": ["balance"]}]
+    }
+  ]
+}

@@ -7,6 +7,9 @@ members = [
 
 [workspace.dependencies]
 soroban-sdk = "25"
+cvlr = {version = "=0.6.2", default-features = false} # added by AutoProver
+cvlr-soroban = {version = "=0.4.0"} # added by AutoProver
+cvlr-soroban-derive = {version = "=0.4.0"} # added by AutoProver
 
 [profile.release]
 opt-level = "z"
@@ -17,3 +20,13 @@ debug-assertions = false
 panic = "abort"
 codegen-units = 1
 lto = true
+
+[patch.crates-io.cvlr-soroban] # added by AutoProver
+# Unreleased CVLR crates, read from the commit each release was cut from until
+# crates.io has it.
+git = "https://github.com/Certora/cvlr-soroban.git"
+rev = "e69d7ac8cb67b9852c105e8fb083b7f1814b3afb"
+
+[patch.crates-io.cvlr-soroban-derive] # added by AutoProver
+git = "https://github.com/Certora/cvlr-soroban.git"
+rev = "e69d7ac8cb67b9852c105e8fb083b7f1814b3afb"

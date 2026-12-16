@@ -1,0 +1,66 @@
+[
+  {
+    "title": "top_up_requires_funder_auth",
+    "sort": "safety_property",
+    "functions": [
+      "top_up"
+    ],
+    "description": "top_up succeeds only when the stored funder (DataKey::From) authorized the call; otherwise anyone could pull the funder's tokens into the channel using an allowance or a pre-authorized transfer."
+  },
+  {
+    "title": "top_up_rejects_negative_amount",
+    "sort": "safety_property",
+    "functions": [
+      "top_up"
+    ],
+    "description": "top_up succeeds only with a non-negative amount; a negative deposit would ask the token to move funds out of the channel."
+  },
+  {
+    "title": "top_up_preserves_channel_state",
+    "sort": "safety_property",
+    "functions": [
+      "top_up"
+    ],
+    "description": "top_up leaves the withdrawn amount and the close-effective ledger unchanged, so a deposit can neither reset the recipient's payout record nor change the close state."
+  },
+  {
+    "title": "constructor_requires_funder_auth",
+    "sort": "safety_property",
+    "functions": [
+      "__constructor"
+    ],
+    "description": "__constructor succeeds only when the `from` argument authorized the call, for every amount including zero; otherwise a third party could open a channel in the funder's name."
+  },
+  {
+    "title": "constructor_stores_configuration",
+    "sort": "safety_property",
+    "functions": [
+      "__constructor"
+    ],
+    "description": "After __constructor, the token, from, to and refund_waiting_period getters and the CommitmentKey entry return exactly the constructor's arguments, so every later check reads the parties the funder authorized."
+  },
+  {
+    "title": "constructor_rejects_negative_amount",
+    "sort": "safety_property",
+    "functions": [
+      "__constructor"
+    ],
+    "description": "__constructor succeeds only with a non-negative initial deposit."
+  },
+  {
+    "title": "top_up_moves_amount_from_funder",
+    "sort": "safety_property",
+    "functions": [
+      "top_up"
+    ],
+    "description": "top_up moves exactly `amount` of the channel's token from the funder to the channel. Assumes a standard SEP-41 token (token model) and a funder that is not the channel."
+  },
+  {
+    "title": "constructor_moves_amount_from_funder",
+    "sort": "safety_property",
+    "functions": [
+      "__constructor"
+    ],
+    "description": "__constructor moves exactly the initial `amount` of `token` from `from` to the channel. Assumes a standard SEP-41 token (token model) and a funder that is not the channel."
+  }
+]

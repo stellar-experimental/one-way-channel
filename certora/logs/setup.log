@@ -1,0 +1,35 @@
+CVLR scaffold for channel:
+  write contracts/channel/src/certora/mod.rs — the harness module root
+  write contracts/channel/src/certora/soroban_nondet.rs — arbitrary values of the Soroban SDK's types
+  write contracts/channel/src/certora/specs/mod.rs — where authored rules land
+  extend contracts/channel/src/lib.rs — pull the harness into the crate, gated on the feature
+  extend contracts/channel/src/lib.rs — arbitrary values of Error, DataKey, Commitment, for rules over them
+  extend .gitignore — ignore .certora, .certora_internal, certora_out
+  edit Cargo.toml [workspace.dependencies] cvlr, cvlr-soroban, cvlr-soroban-derive — pin the CVLR releases the reference set names, for the whole workspace
+  edit Cargo.toml [patch.crates-io.cvlr-soroban] — read cvlr-soroban 0.4.0 from https://github.com/Certora/cvlr-soroban.git at e69d7ac8cb67b9852c105e8fb083b7f1814b3afb until it is on crates.io
+  edit Cargo.toml [patch.crates-io.cvlr-soroban-derive] — read cvlr-soroban-derive 0.4.0 from https://github.com/Certora/cvlr-soroban.git at e69d7ac8cb67b9852c105e8fb083b7f1814b3afb until it is on crates.io
+  edit contracts/channel/Cargo.toml [features] certora — the feature that compiles the harness in (dep:cvlr, dep:cvlr-soroban, dep:cvlr-soroban-derive)
+  edit contracts/channel/Cargo.toml [dependencies] cvlr, cvlr-soroban, cvlr-soroban-derive — the CVLR dependencies a verification build compiles
+CVLR resolved: cvlr 0.6.2, cvlr-asserts 0.6.2, cvlr-decimal 0.6.2, cvlr-derive 0.6.2, cvlr-early-panic 0.6.2, cvlr-fixed 0.6.2, cvlr-hook 0.6.2, cvlr-log 0.6.2, cvlr-macros 0.6.2, cvlr-mathint 0.6.2, cvlr-nondet 0.6.2, cvlr-rule-manifest 0.6.2, cvlr-soroban 0.4.0, cvlr-soroban-derive 0.4.0, cvlr-spec 0.6.2
+
+package: channel at contracts/channel
+rule modules: contracts/channel/src/certora/specs
+  invariants.rs   compiled with --features certora
+  invariant_rules.rs   compiled with --features certora,certora_unit_invariant_rules
+  funding.rs   compiled with --features certora,certora_unit_funding
+  withdrawal.rs   compiled with --features certora,certora_unit_withdrawal
+  closing.rs   compiled with --features certora,certora_unit_closing
+  views.rs   compiled with --features certora,certora_unit_views
+created contracts/channel/src/certora/specs/invariants.rs
+created contracts/channel/src/certora/specs/invariant_rules.rs
+created contracts/channel/src/certora/specs/funding.rs
+created contracts/channel/src/certora/specs/withdrawal.rs
+created contracts/channel/src/certora/specs/closing.rs
+created contracts/channel/src/certora/specs/views.rs
+declared feature certora_unit_invariant_rules
+declared feature certora_unit_funding
+declared feature certora_unit_withdrawal
+declared feature certora_unit_closing
+declared feature certora_unit_views
+reference: .certora_internal/cvlr/reference
+compiled with --features certora: ok

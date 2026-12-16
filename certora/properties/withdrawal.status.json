@@ -1,0 +1,82 @@
+{
+  "property_rules": {
+    "settle_requires_recipient_auth": [
+      "settle_requires_recipient_auth"
+    ],
+    "close_requires_recipient_auth": [
+      "close_requires_recipient_auth"
+    ],
+    "settle_rejects_negative_amount": [
+      "settle_rejects_negative_amount"
+    ],
+    "close_rejects_negative_amount": [
+      "close_rejects_negative_amount"
+    ],
+    "settle_records_cumulative_withdrawal": [
+      "settle_records_cumulative_withdrawal"
+    ],
+    "close_records_cumulative_withdrawal": [
+      "close_records_cumulative_withdrawal"
+    ],
+    "settle_preserves_close_state": [
+      "settle_preserves_close_state"
+    ],
+    "close_makes_close_effective_now": [
+      "close_makes_close_effective_now"
+    ],
+    "close_keeps_an_effective_close": [
+      "close_keeps_an_effective_close"
+    ]
+  },
+  "expected_failures": {},
+  "settings": {
+    "loop_iter": 3,
+    "optimistic_loop": false,
+    "token_model": false,
+    "rule_sanity": "advanced",
+    "loop_iter_reason": "token::Client::transfer builds its 3-argument vector with a zip loop (SDK code); 2 unwinds short of it"
+  },
+  "prover": {
+    "mode": "local",
+    "certora_prover_commit": "b65ac9c (Certora/CertoraProver master, 2026-11-30)",
+    "reports": "certora_out/withdrawal/emv-1-certora-08-Dec--17-22/Reports"
+  },
+  "verdicts": {
+    "close_keeps_an_effective_close": {
+      "verdict": "VERIFIED",
+      "sanity": "VERIFIED"
+    },
+    "close_makes_close_effective_now": {
+      "verdict": "VERIFIED",
+      "sanity": "VERIFIED"
+    },
+    "close_records_cumulative_withdrawal": {
+      "verdict": "VERIFIED",
+      "sanity": "VERIFIED"
+    },
+    "close_rejects_negative_amount": {
+      "verdict": "VERIFIED",
+      "sanity": "VERIFIED"
+    },
+    "close_requires_recipient_auth": {
+      "verdict": "VERIFIED",
+      "sanity": "VERIFIED"
+    },
+    "settle_preserves_close_state": {
+      "verdict": "VERIFIED",
+      "sanity": "VERIFIED"
+    },
+    "settle_records_cumulative_withdrawal": {
+      "verdict": "VERIFIED",
+      "sanity": "VERIFIED"
+    },
+    "settle_rejects_negative_amount": {
+      "verdict": "VERIFIED",
+      "sanity": "VERIFIED"
+    },
+    "settle_requires_recipient_auth": {
+      "verdict": "VERIFIED",
+      "sanity": "VERIFIED"
+    }
+  }
+}

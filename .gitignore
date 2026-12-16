@@ -4,3 +4,8 @@ target
 # Local settings
 .soroban
 .stellar
+
+# Certora Prover build output
+.certora
+.certora_internal
+certora_out
