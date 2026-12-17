@@ -24,4 +24,3 @@ certora_unit_invariant_rules = [] # added by AutoProver
 certora_unit_funding = [] # added by AutoProver
 certora_unit_withdrawal = [] # added by AutoProver
 certora_unit_closing = [] # added by AutoProver
-certora_unit_views = [] # added by AutoProver

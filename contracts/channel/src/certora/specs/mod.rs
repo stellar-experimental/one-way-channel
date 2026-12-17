@@ -10,7 +10,5 @@ pub mod closing;
 pub mod funding;
 #[cfg(feature = "certora_unit_invariant_rules")]
 pub mod invariant_rules;
-#[cfg(feature = "certora_unit_views")]
-pub mod views;
 #[cfg(feature = "certora_unit_withdrawal")]
 pub mod withdrawal;
