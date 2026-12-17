@@ -5,7 +5,7 @@
     "functions": [
       "top_up"
     ],
-    "description": "top_up succeeds only when the stored funder (DataKey::From) authorized the call; otherwise anyone could pull the funder's tokens into the channel using an allowance or a pre-authorized transfer."
+    "description": "top_up is successful only when the stored funder (DataKey::From) authorized the call. Without this check, any caller could pull the funder's tokens into the channel with an allowance or a transfer that the funder authorized previously."
   },
   {
     "title": "top_up_rejects_negative_amount",
@@ -13,7 +13,7 @@
     "functions": [
       "top_up"
     ],
-    "description": "top_up succeeds only with a non-negative amount; a negative deposit would ask the token to move funds out of the channel."
+    "description": "top_up is successful only with a non-negative amount. Without this check, a negative amount could tell the token to move funds out of the channel."
   },
   {
     "title": "top_up_preserves_channel_state",
@@ -21,7 +21,7 @@
     "functions": [
       "top_up"
     ],
-    "description": "top_up leaves the withdrawn amount and the close-effective ledger unchanged, so a deposit can neither reset the recipient's payout record nor change the close state."
+    "description": "top_up does not change the withdrawn amount or the close-effective ledger. Thus, a top_up cannot set the payout record of the recipient back or change the close state."
   },
   {
     "title": "constructor_requires_funder_auth",
@@ -29,7 +29,7 @@
     "functions": [
       "__constructor"
     ],
-    "description": "__constructor succeeds only when the `from` argument authorized the call, for every amount including zero; otherwise a third party could open a channel in the funder's name."
+    "description": "__constructor is successful only when the `from` argument authorized the call, for each amount, also when the amount is zero. Without this check, a caller other than the funder could open a channel in the funder's name."
   },
   {
     "title": "constructor_stores_configuration",
@@ -37,7 +37,7 @@
     "functions": [
       "__constructor"
     ],
-    "description": "After __constructor, the token, from, to and refund_waiting_period getters and the CommitmentKey entry return exactly the constructor's arguments, so every later check reads the parties the funder authorized."
+    "description": "After __constructor, the token, from, to and refund_waiting_period getters and the CommitmentKey entry return values that are equal to the constructor's arguments. Thus, each subsequent check reads the parties that the funder authorized."
   },
   {
     "title": "constructor_rejects_negative_amount",
@@ -45,7 +45,7 @@
     "functions": [
       "__constructor"
     ],
-    "description": "__constructor succeeds only with a non-negative initial deposit."
+    "description": "__constructor is successful only with a non-negative initial amount."
   },
   {
     "title": "top_up_moves_amount_from_funder",
@@ -53,7 +53,7 @@
     "functions": [
       "top_up"
     ],
-    "description": "top_up moves exactly `amount` of the channel's token from the funder to the channel. Assumes a standard SEP-41 token (token model) and a funder that is not the channel."
+    "description": "top_up moves `amount` of the channel's token from the funder to the channel. Assumes a standard SEP-41 token (token model) and a funder that is not the channel."
   },
   {
     "title": "constructor_moves_amount_from_funder",
@@ -61,7 +61,7 @@
     "functions": [
       "__constructor"
     ],
-    "description": "__constructor moves exactly the initial `amount` of `token` from `from` to the channel. Assumes a standard SEP-41 token (token model) and a funder that is not the channel."
+    "description": "__constructor moves the initial `amount` of `token` from `from` to the channel. Assumes a standard SEP-41 token (token model) and a funder that is not the channel."
   },
   {
     "title": "top_up_keeps_configuration",
@@ -69,7 +69,7 @@
     "functions": [
       "top_up"
     ],
-    "description": "top_up does not change the token, funder, recipient, commitment key or refund waiting period in storage. Thus, all later checks read the parties and the key that the funder authorized at deployment."
+    "description": "top_up does not change the token, funder, recipient, commitment key or refund waiting period in storage. Thus, all subsequent checks read the parties and the key that the funder authorized at deployment."
   },
   {
     "title": "constructor_starts_with_nothing_withdrawn_and_no_close",
@@ -77,6 +77,6 @@
     "functions": [
       "__constructor"
     ],
-    "description": "On a new instance, __constructor leaves the withdrawn amount at 0 and records no close-effective ledger. If not, the first payout to the recipient could be less, or the funder could refund at once without close_start and the waiting period."
+    "description": "On a new instance, the withdrawn amount is 0 after __constructor, and __constructor records no close-effective ledger. If not, the first payout to the recipient could be less, or the funder could refund immediately without close_start and the waiting period."
   }
 ]

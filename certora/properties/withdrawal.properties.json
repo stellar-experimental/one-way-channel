@@ -5,7 +5,7 @@
     "functions": [
       "settle"
     ],
-    "description": "settle succeeds only when the stored recipient (DataKey::To) authorized the call; otherwise a third party holding a commitment could trigger payouts on the recipient's behalf."
+    "description": "settle is successful only when the stored recipient (DataKey::To) authorized the call. Without this check, a caller other than the recipient could use a commitment to start payouts in the recipient's name."
   },
   {
     "title": "close_requires_recipient_auth",
@@ -13,7 +13,7 @@
     "functions": [
       "close"
     ],
-    "description": "close succeeds only when the stored recipient authorized the call; otherwise anyone could close the channel and trigger the refund to the funder."
+    "description": "close is successful only when the stored recipient authorized the call. Without this check, any caller could close the channel and start the refund to the funder."
   },
   {
     "title": "settle_rejects_negative_amount",
@@ -21,7 +21,7 @@
     "functions": [
       "settle"
     ],
-    "description": "settle succeeds only with a non-negative commitment amount."
+    "description": "settle is successful only with a non-negative commitment amount."
   },
   {
     "title": "close_rejects_negative_amount",
@@ -29,7 +29,7 @@
     "functions": [
       "close"
     ],
-    "description": "close succeeds only with a non-negative commitment amount."
+    "description": "close is successful only with a non-negative commitment amount."
   },
   {
     "title": "settle_records_cumulative_withdrawal",
@@ -37,7 +37,7 @@
     "functions": [
       "settle"
     ],
-    "description": "After settle with commitment amount A, the recorded withdrawn amount is max(withdrawn before, A): the record never decreases, so the next payout (A' - withdrawn) of an old or repeated commitment is never positive, and the record never exceeds the highest commitment redeemed. The transfer amount is checked by settle_pays_the_difference."
+    "description": "After settle with commitment amount A, the recorded withdrawn amount is max(withdrawn before, A). Thus, the record cannot decrease. Because of this, the next payout (A' - withdrawn) of a previous commitment, or of the same commitment again, is not positive. Also, the record is not more than the highest redeemed commitment. settle_pays_the_difference verifies the transfer amount."
   },
   {
     "title": "close_records_cumulative_withdrawal",
@@ -45,7 +45,7 @@
     "functions": [
       "close"
     ],
-    "description": "After close with commitment amount A, the recorded withdrawn amount is max(withdrawn before, A), with the same consequences and the same limit as for settle."
+    "description": "After close with commitment amount A, the recorded withdrawn amount is max(withdrawn before, A). The results and the limit are the same as for settle."
   },
   {
     "title": "settle_preserves_close_state",
@@ -53,7 +53,7 @@
     "functions": [
       "settle"
     ],
-    "description": "settle leaves the close-effective ledger unchanged; a partial withdrawal must not open, close or delay the channel."
+    "description": "settle does not change the close-effective ledger. A withdrawal of part of the balance must not open or close the channel, or move its close to a higher ledger."
   },
   {
     "title": "close_makes_close_effective_now",
@@ -61,7 +61,7 @@
     "functions": [
       "close"
     ],
-    "description": "After close, the close-effective ledger has a value that is not more than the current ledger sequence. Thus, the funder can refund the remainder immediately. If no close was effective before the call, the value is equal to the current sequence."
+    "description": "After close, the close-effective ledger has a value that is not more than the current ledger sequence. Thus, the funder can refund the remaining balance immediately. If no close was effective before the call, the value is equal to the current sequence."
   },
   {
     "title": "close_keeps_an_effective_close",
@@ -69,7 +69,7 @@
     "functions": [
       "close"
     ],
-    "description": "If the close was already effective before close (effective ledger <= current sequence), close leaves the effective ledger unchanged, so repeated closes after the channel closed do not move the recorded close ledger."
+    "description": "If the close was effective before the call to close (effective ledger <= current sequence), close does not change the effective ledger. Thus, subsequent calls to close after the channel closed do not move the recorded close ledger."
   },
   {
     "title": "settle_pays_the_difference",
@@ -77,7 +77,7 @@
     "functions": [
       "settle"
     ],
-    "description": "settle moves exactly max(0, amount - withdrawn before) of the channel's token from the channel to the recipient, so a commitment never pays twice. Assumes a standard SEP-41 token (token model) and a recipient that is not the channel."
+    "description": "settle moves max(0, amount - withdrawn before) of the channel's token from the channel to the recipient. Thus, a commitment cannot pay two times. Assumes a standard SEP-41 token (token model) and a recipient that is not the channel."
   },
   {
     "title": "close_pays_the_difference",
@@ -85,7 +85,7 @@
     "functions": [
       "close"
     ],
-    "description": "close moves exactly max(0, amount - withdrawn before) of the channel's token to the recipient. Assumes a standard SEP-41 token (token model) and three different addresses for funder, recipient and channel."
+    "description": "close moves max(0, amount - withdrawn before) of the channel's token to the recipient. Assumes a standard SEP-41 token (token model) and three different addresses for funder, recipient and channel."
   },
   {
     "title": "close_leaves_the_channel_empty_or_unrefunded",
@@ -93,7 +93,7 @@
     "functions": [
       "close"
     ],
-    "description": "After close, the channel holds nothing or its balance minus the payout. In the first case, the automatic refund moved the remaining balance out. In the second case, the token refused the refund or the funder is the channel. The rule assumes a standard SEP-41 token (token model) and a recipient that is not the channel."
+    "description": "After close, the channel holds 0 tokens or its balance minus the payout. If the channel holds 0 tokens, the automatic refund moved the remaining balance out. If it holds its balance minus the payout, the token rejected the refund or the funder is the channel. The rule assumes a standard SEP-41 token (token model) and a recipient that is not the channel."
   },
   {
     "title": "close_refunds_the_rest_to_funder",
@@ -101,7 +101,7 @@
     "functions": [
       "close"
     ],
-    "description": "close gives the funder exactly what left the channel beyond the payout: the whole remainder when the refund goes through, nothing when the token refuses it. Assumes a standard SEP-41 token (token model) and three different addresses for funder, recipient and channel."
+    "description": "close gives the funder a quantity of tokens equal to the quantity that left the channel minus the payout. This quantity is the full remaining balance when the refund is successful, and 0 when the token rejects the refund. Assumes a standard SEP-41 token (token model) and three different addresses for funder, recipient and channel."
   },
   {
     "title": "settle_keeps_configuration",
@@ -109,7 +109,7 @@
     "functions": [
       "settle"
     ],
-    "description": "settle does not change the token, funder, recipient, commitment key or refund waiting period in storage. Thus, all later checks read the parties and the key that the funder authorized at deployment."
+    "description": "settle does not change the token, funder, recipient, commitment key or refund waiting period in storage. Thus, all subsequent checks read the parties and the key that the funder authorized at deployment."
   },
   {
     "title": "close_keeps_configuration",
@@ -117,7 +117,7 @@
     "functions": [
       "close"
     ],
-    "description": "close does not change the token, funder, recipient, commitment key or refund waiting period in storage. Thus, all later checks read the parties and the key that the funder authorized at deployment."
+    "description": "close does not change the token, funder, recipient, commitment key or refund waiting period in storage. Thus, all subsequent checks read the parties and the key that the funder authorized at deployment."
   },
   {
     "title": "close_can_refund_the_remainder",
@@ -125,7 +125,7 @@
     "functions": [
       "close"
     ],
-    "description": "Reachability witness: an execution of close completes where the channel held more than the payout and holds nothing after the call. Thus, the automatic refund to the funder is live code. The rule assumes a standard SEP-41 token (token model), three different addresses for funder, recipient and channel, and a withdrawn amount that is not negative."
+    "description": "Reachability witness: an execution of close completes where the channel held more than the payout and holds 0 tokens after the call. Thus, close can do the automatic refund to the funder. The rule assumes a standard SEP-41 token (token model), three different addresses for funder, recipient and channel, and a withdrawn amount that is not negative."
   },
   {
     "title": "close_returns_when_the_refund_is_refused",
@@ -133,6 +133,6 @@
     "functions": [
       "close"
     ],
-    "description": "Reachability witness: an execution of close completes with a positive payout and a positive balance in the channel after the call. The channel keeps a balance only when the refund did not go through. Thus, close can pay the recipient and complete when the token refuses the refund. The rule assumes a standard SEP-41 token (token model), three different addresses for funder, recipient and channel, and a withdrawn amount that is not negative."
+    "description": "Reachability witness: an execution of close completes with a positive payout and a positive balance in the channel after the call. The channel keeps a balance only when the refund was not successful. Thus, close can pay the recipient and complete when the token rejects the refund. The rule assumes a standard SEP-41 token (token model), three different addresses for funder, recipient and channel, and a withdrawn amount that is not negative."
   }
 ]

@@ -1,3 +1,5 @@
+This round judged the earlier rule set, before the token model.
+
 # Judge round 1: closing
 
 Mode: sequential (self-review from the files, fresh pass). Verdict: **ACCEPT**.
