@@ -3,9 +3,11 @@
 
 Mirrors `certora-cvlr prove` (which is cloud-only): same wasm target, features, release-profile
 overrides, link args and SOROBAN_BASE_CONF settings, minus `prover_version`/`server`.
-Runs inside the image of certora/local/Dockerfile; start it with certora/local/prove.sh.
+Runs inside the image of certora/local/Dockerfile. Start it with certora/local/prove.sh.
 
 usage: run_local.py <project_root> <module> [rule ...]
+Environment: LOOP_ITER sets the loop bound (default 3). MAX_RULES sets the number of rules that run
+at the same time (default: one for each CPU). CARGO_TARGET_DIR sets the build directory.
 The exit code is 0 only if the report of this run shows that each requested rule is verified. Each
 assertion rule must also have a passed sanity check. Each satisfy rule must have a witness.
 """
@@ -92,6 +94,15 @@ conf = {
     "build_script": str(build_script),
     "msg": f"channel {module} (local)",
     "rule": rules,
+    # Speed only, no effect on what a VERIFIED result proves:
+    # -depth 0: one query per rule. Splitting cost more than it saved here: a split is not easier
+    #   than its parent, and each split adds the time to make its query.
+    # -solver: the solver configurations that won the queries of these rules. Fewer solvers in
+    #   each race leave the CPUs to the solver that wins (bitwuzla on the long proofs). The image
+    #   has no yices or cvc4, so the default race also started solvers that do not exist.
+    "prover_args": ["-depth 0", "-solver [bitwuzla:def,z3:def,z3:arith2]"]
+    # MAX_RULES: the number of rules that run at the same time (default: one for each CPU).
+    + ([f"-maxConcurrentRules {os.environ['MAX_RULES']}"] if os.environ.get("MAX_RULES") else []),
 }
 conf_path = out / f"{module}.conf"
 conf_path.write_text(json.dumps(conf, indent=2))
