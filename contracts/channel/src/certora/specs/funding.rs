@@ -1,8 +1,8 @@
 //! The rules for the `funding` component.
 
 use crate::certora::soroban_nondet::*;
-use crate::certora::specs::configuration::Configuration;
 use crate::certora::soroban_token_model::balance_of;
+use crate::certora::specs::configuration::Configuration;
 use crate::{Contract, DataKey};
 use cvlr::prelude::*;
 use cvlr_soroban::is_auth;

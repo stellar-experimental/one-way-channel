@@ -136,14 +136,7 @@ fn burn_balance(env: &Env, token: &Address, from: &Address, amount: i128) -> boo
     true
 }
 
-fn approve_allowance(
-    env: &Env,
-    token: &Address,
-    from: &Address,
-    spender: &Address,
-    amount: i128,
-    expiration_ledger: u32,
-) -> bool {
+fn approve_allowance(env: &Env, token: &Address, from: &Address, spender: &Address, amount: i128, expiration_ledger: u32) -> bool {
     if amount < 0 || (amount > 0 && expiration_ledger < env.ledger().sequence()) {
         return false;
     }
@@ -154,29 +147,24 @@ fn approve_allowance(
 
 /// `amount` out of `spender`'s allowance on `from`'s balance, then `spend` itself, which is
 /// `transfer_from`'s or `burn_from`'s move.
-fn spend_allowance(
-    env: &Env,
-    token: &Address,
-    from: &Address,
-    spender: &Address,
-    amount: i128,
-    spend: impl FnOnce() -> bool,
-) -> bool {
+fn spend_allowance(env: &Env, token: &Address, from: &Address, spender: &Address, amount: i128, spend: impl FnOnce() -> bool) -> bool {
     if allowance_of(env, token, from, spender) < amount || !spend() {
         return false;
     }
     let key = CertoraTokenKey::CertoraAllowance(token.clone(), from.clone(), spender.clone());
     let stored: Option<CertoraAllowanceValue> = env.storage().persistent().get(&key);
     if let Some(a) = stored {
-        let left = CertoraAllowanceValue { amount: a.amount - amount, expiration_ledger: a.expiration_ledger };
+        let left = CertoraAllowanceValue {
+            amount: a.amount - amount,
+            expiration_ledger: a.expiration_ledger,
+        };
         env.storage().persistent().set(&key, &left);
     }
     true
 }
 
 /// What a client's `try_` function returns, spelled as the SDK's generated clients spell it.
-pub type Attempt<T> =
-    Result<Result<T, <T as TryFromVal<Env, Val>>::Error>, Result<Error, InvokeError>>;
+pub type Attempt<T> = Result<Result<T, <T as TryFromVal<Env, Val>>::Error>, Result<Error, InvokeError>>;
 
 fn succeeded<T: TryFromVal<Env, Val>>(value: T) -> Attempt<T> {
     Ok(Ok(value))
@@ -224,7 +212,11 @@ pub type StellarAssetClient<'a> = Client<'a>;
 
 impl<'a> Client<'a> {
     pub fn new(env: &Env, address: &Address) -> Self {
-        Self { env: env.clone(), address: address.clone(), _phantom: core::marker::PhantomData }
+        Self {
+            env: env.clone(),
+            address: address.clone(),
+            _phantom: core::marker::PhantomData,
+        }
     }
 
     /// Whether a `try_` call that changes state, authorized by `signer`, goes ahead.
@@ -253,17 +245,8 @@ impl<'a> Client<'a> {
         }
     }
 
-    pub fn try_approve(
-        &self,
-        from: &Address,
-        spender: &Address,
-        amount: &i128,
-        expiration_ledger: &u32,
-    ) -> Attempt<()> {
-        outcome(
-            self.admitted(from)
-                && approve_allowance(&self.env, &self.address, from, spender, *amount, *expiration_ledger),
-        )
+    pub fn try_approve(&self, from: &Address, spender: &Address, amount: &i128, expiration_ledger: &u32) -> Attempt<()> {
+        outcome(self.admitted(from) && approve_allowance(&self.env, &self.address, from, spender, *amount, *expiration_ledger))
     }
 
     pub fn balance(&self, id: &Address) -> i128 {
@@ -282,16 +265,11 @@ impl<'a> Client<'a> {
     }
 
     pub fn try_transfer(&self, from: &Address, to: impl Recipient, amount: &i128) -> Attempt<()> {
-        outcome(
-            self.admitted(from)
-                && move_balance(&self.env, &self.address, from, &to.recipient(), *amount),
-        )
+        outcome(self.admitted(from) && move_balance(&self.env, &self.address, from, &to.recipient(), *amount))
     }
 
     fn move_allowed(&self, spender: &Address, from: &Address, to: &Address, amount: i128) -> bool {
-        spend_allowance(&self.env, &self.address, from, spender, amount, || {
-            move_balance(&self.env, &self.address, from, to, amount)
-        })
+        spend_allowance(&self.env, &self.address, from, spender, amount, || move_balance(&self.env, &self.address, from, to, amount))
     }
 
     pub fn transfer_from(&self, spender: &Address, from: &Address, to: &Address, amount: &i128) {
@@ -301,13 +279,7 @@ impl<'a> Client<'a> {
         }
     }
 
-    pub fn try_transfer_from(
-        &self,
-        spender: &Address,
-        from: &Address,
-        to: &Address,
-        amount: &i128,
-    ) -> Attempt<()> {
+    pub fn try_transfer_from(&self, spender: &Address, from: &Address, to: &Address, amount: &i128) -> Attempt<()> {
         outcome(self.admitted(spender) && self.move_allowed(spender, from, to, *amount))
     }
 
@@ -323,9 +295,7 @@ impl<'a> Client<'a> {
     }
 
     fn burn_allowed(&self, spender: &Address, from: &Address, amount: i128) -> bool {
-        spend_allowance(&self.env, &self.address, from, spender, amount, || {
-            burn_balance(&self.env, &self.address, from, amount)
-        })
+        spend_allowance(&self.env, &self.address, from, spender, amount, || burn_balance(&self.env, &self.address, from, amount))
     }
 
     pub fn burn_from(&self, spender: &Address, from: &Address, amount: &i128) {
@@ -436,9 +406,7 @@ impl<'a> Client<'a> {
 
     pub fn try_mint(&self, to: &Address, amount: &i128) -> Attempt<()> {
         match self.stored_admin() {
-            Some(admin) => {
-                outcome(self.admitted(&admin) && mint_balance(&self.env, &self.address, to, *amount))
-            }
+            Some(admin) => outcome(self.admitted(&admin) && mint_balance(&self.env, &self.address, to, *amount)),
             None => failed(),
         }
     }
@@ -452,9 +420,7 @@ impl<'a> Client<'a> {
 
     pub fn try_clawback(&self, from: &Address, amount: &i128) -> Attempt<()> {
         match self.stored_admin() {
-            Some(admin) => {
-                outcome(self.admitted(&admin) && burn_balance(&self.env, &self.address, from, *amount))
-            }
+            Some(admin) => outcome(self.admitted(&admin) && burn_balance(&self.env, &self.address, from, *amount)),
             None => failed(),
         }
     }

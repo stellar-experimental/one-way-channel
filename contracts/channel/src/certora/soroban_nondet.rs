@@ -13,10 +13,7 @@
 #![allow(dead_code)]
 
 use cvlr::nondet::nondet;
-use soroban_sdk::{
-    auth::Context, crypto::Hash, Address, Bytes, BytesN, Duration, Env, IntoVal, Map, String,
-    Symbol, Timepoint, TryFromVal, Val, Vec, I256, U256,
-};
+use soroban_sdk::{auth::Context, crypto::Hash, Address, Bytes, BytesN, Duration, Env, IntoVal, Map, String, Symbol, Timepoint, TryFromVal, Val, Vec, I256, U256};
 
 pub fn nondet_val() -> Val {
     let v: u64 = nondet();
