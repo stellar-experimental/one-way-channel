@@ -193,8 +193,12 @@
 //!   reclaim funds.
 
 #![no_std]
+#[cfg(feature = "certora")]
+use crate::certora::soroban_token_model as token;
+#[cfg(not(feature = "certora"))]
+use soroban_sdk::token;
 #[allow(unused_imports)]
-use soroban_sdk::{assert_with_error, contract, contracterror, contractimpl, contracttype, symbol_short, token, xdr::ToXdr, Address, Bytes, BytesN, Env, Symbol};
+use soroban_sdk::{assert_with_error, contract, contracterror, contractimpl, contracttype, symbol_short, xdr::ToXdr, Address, Bytes, BytesN, Env, Symbol};
 
 pub mod event;
 
@@ -589,3 +593,6 @@ impl Contract {
 }
 
 mod test;
+
+#[cfg(feature = "certora")]
+mod certora;

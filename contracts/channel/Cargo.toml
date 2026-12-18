@@ -10,7 +10,17 @@ doctest = false
 
 [dependencies]
 soroban-sdk = { workspace = true }
+cvlr = { workspace = true, default-features = false, optional = true }
+cvlr-soroban = { workspace = true, optional = true }
+cvlr-soroban-derive = { workspace = true, optional = true }
 
 [dev-dependencies]
 soroban-sdk = { workspace = true, features = ["testutils"] }
 ed25519-dalek = "2"
+
+[features]
+certora = ["dep:cvlr", "dep:cvlr-soroban", "dep:cvlr-soroban-derive"]
+certora_unit_invariant_rules = []
+certora_unit_funding = []
+certora_unit_withdrawal = []
+certora_unit_closing = []
