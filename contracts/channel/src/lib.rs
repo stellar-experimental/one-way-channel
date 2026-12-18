@@ -193,14 +193,11 @@
 //!   reclaim funds.
 
 #![no_std]
-#[allow(unused_imports)]
-#[cfg(feature = "certora")] // added by AutoProver: the token model, src/certora/soroban_token_model.rs
+#[cfg(feature = "certora")]
 use crate::certora::soroban_token_model as token;
+#[cfg(not(feature = "certora"))]
+use soroban_sdk::token;
 #[allow(unused_imports)]
-#[cfg(not(feature = "certora"))] // added by AutoProver: under `certora` the token model stands in for this
-use soroban_sdk::{assert_with_error, contract, contracterror, contractimpl, contracttype, symbol_short, token, xdr::ToXdr, Address, Bytes, BytesN, Env, Symbol};
-#[allow(unused_imports)]
-#[cfg(feature = "certora")] // added by AutoProver: the token model, src/certora/soroban_token_model.rs
 use soroban_sdk::{assert_with_error, contract, contracterror, contractimpl, contracttype, symbol_short, xdr::ToXdr, Address, Bytes, BytesN, Env, Symbol};
 
 pub mod event;
@@ -599,71 +596,3 @@ mod test;
 
 #[cfg(feature = "certora")]
 mod certora;
-
-// Added by AutoProver: arbitrary values of this file's contract types, for verification.
-#[cfg(feature = "certora")]
-mod certora_nondet {
-    #![allow(unused_imports)]
-    use super::*;
-    use crate::certora::soroban_nondet::*;
-    use cvlr::nondet::Nondet;
-
-    impl Nondet for Error {
-        fn nondet() -> Self {
-            if nondet_bool() {
-                Error::NegativeAmount
-            } else {
-                if nondet_bool() {
-                    Error::NotClosed
-                } else {
-                    if nondet_bool() {
-                        Error::RefundWaitingPeriodNotElapsed
-                    } else {
-                        Error::AlreadyClosed
-                    }
-                }
-            }
-        }
-    }
-
-    impl Nondet for DataKey {
-        fn nondet() -> Self {
-            if nondet_bool() {
-                DataKey::Token
-            } else {
-                if nondet_bool() {
-                    DataKey::From
-                } else {
-                    if nondet_bool() {
-                        DataKey::CommitmentKey
-                    } else {
-                        if nondet_bool() {
-                            DataKey::To
-                        } else {
-                            if nondet_bool() {
-                                DataKey::RefundWaitingPeriod
-                            } else {
-                                if nondet_bool() {
-                                    DataKey::WithdrawnAmount
-                                } else {
-                                    DataKey::CloseEffectiveAtLedger
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    impl Nondet for Commitment {
-        fn nondet() -> Self {
-            Commitment {
-                domain: nondet_symbol(),
-                network: nondet_bytesn_32(),
-                channel: nondet_address(),
-                amount: cvlr::nondet::nondet::<i128>(),
-            }
-        }
-    }
-}

@@ -16,6 +16,8 @@ The new run is one run of `certora/local/prove.sh`. It checked all 40 rules. Eac
 
 After this run, the branch removed the empty `views` module. This change did not change the four rule modules. A build before the change and a build after it have equal code, equal data and the same rule names.
 
+Then the branch removed the unused parts of the generated code: helpers, token model functions and the storage key variants that only they used. This change changed the code of the token model in the rule builds. A run of `certora/local/prove.sh` after the change verified all 40 rules in 1306 s. The times in this report are from the run before the change.
+
 | Group | Property | Rule(s) | Verdict |
 |---|---|---|---|
 | Token movements | `top_up` moves `amount` from the funder to the channel | `top_up_moves_amount_from_funder` | VERIFIED |
@@ -176,7 +178,7 @@ Property classes with no property, by design: division rounding (no division), f
 
 - `Cargo.toml`: pinned `cvlr` 0.6.2, `cvlr-soroban` and `cvlr-soroban-derive` 0.4.0, plus `[patch]` entries for the two `cvlr-soroban` crates (git rev `e69d7ac`).
 - `contracts/channel/Cargo.toml`: the `certora` feature and one `certora_unit_*` feature per module.
-- `contracts/channel/src/lib.rs`: `mod certora`, `impl Nondet` for `Error`, `DataKey` and `Commitment`, and a `cfg`-gated `use`. With the `certora` feature, `token` resolves to `crate::certora::soroban_token_model`. Without it, `token` is `soroban_sdk::token` as before.
+- `contracts/channel/src/lib.rs`: `mod certora` and a `cfg`-gated `use` of `token`. With the `certora` feature, `token` resolves to `crate::certora::soroban_token_model`. Without it, `token` is `soroban_sdk::token` as before.
 - `contracts/channel/src/certora/`: the rule modules, the nondeterminism helpers, the token model (`soroban_token_model.rs`) and the `Configuration` reader (`specs/configuration.rs`).
 - `.gitignore`: `.certora`, `.certora_internal`, `certora_out`.
 
@@ -190,6 +192,7 @@ The new run took 1192 s (20 min) of wall time. It used one container on a machin
 - `MAX_RULES` sets the number of rules that run at the same time in a module. Each module built its wasm into its own target directory.
 - The wall time of a module includes its build. No other prover container ran on the machine during the run.
 - The peak memory of the container was 12.26 GiB (`docker stats`, one sample each 20 s).
+- In the run after the removal of the unused code, the peak was 12.94 GiB. An earlier run on the same code stopped after 5 minutes, because the Docker VM had no free memory.
 
 | Module | Rules | Result | Wall time |
 |---|---|---|---|
