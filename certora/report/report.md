@@ -210,7 +210,7 @@ The slowest rules (prover time of each rule, with the other rules of the module 
 | `settle_pays_the_difference` | 435 s |
 | `close_can_refund_the_remainder` | 400 s |
 
-- Each of the other 34 rules took 300 s or less. `report.json` gives the time of each rule.
+- Each of the other 34 rules took 300 s or less.
 
 ### Earlier run and the cause of the change
 
