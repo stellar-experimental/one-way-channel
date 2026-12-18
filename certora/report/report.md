@@ -189,6 +189,7 @@ Property classes with no property, by design: division rounding (no division), f
 The new run took 1192 s (20 min) of wall time. It used one container on a machine with 18 CPUs and 15.66 GiB of memory for Docker.
 
 - `withdrawal` ran with `MAX_RULES` 6. At the same time, `invariant_rules`, `funding` and `closing` ran one after the other with `MAX_RULES` 3.
+- `suite.sh` now calculates these values from the container: one rule for each 2 CPUs and each 1.5 GiB of memory. On this machine, the result is 6 and 3.
 - `MAX_RULES` sets the number of rules that run at the same time in a module. Each module built its wasm into its own target directory.
 - The wall time of a module includes its build. No other prover container ran on the machine during the run.
 - The peak memory of the container was 12.26 GiB (`docker stats`, one sample each 20 s).
@@ -258,7 +259,8 @@ With bitwuzla 0.11.1 in the image, four transfer proofs ran 1.7 to 5.8 times fas
   - With no module, it runs `certora/local/suite.sh` in one container. This script runs all modules with the layout of "Run times".
   - `suite.sh` writes the output of each module to `certora_out/<module>/run.log` and prints it when the module ends. Its exit code is 1 if a module does not pass.
   - With modules, it runs them one after the other, one container for each module.
-  - Set `LOOP_ITER` to change the loop bound (default 3). With modules, set `MAX_RULES` to change the number of rules that run at the same time.
+  - Set `LOOP_ITER` to change the loop bound (default 3). Set `MAX_RULES` to change the number of rules that run at the same time. With no module, it is the total for the suite.
+  - The suite needs about 1.5 GiB of Docker memory for each rule that runs at the same time. With less memory, `suite.sh` runs fewer rules, and the run takes more time.
   - The first call builds the image from `certora/local/Dockerfile`: CertoraProver `b65ac9c`, JDK 19, z3 5.5.0, cvc5 1.4.2, bitwuzla 0.11.1, Rust 1.95.0 with `wasm32v1-none`, and `rustfilt`.
   - After a change to the Dockerfile, rebuild the image with `docker build -t one-way-channel-certora:local certora/local`.
 - **Some rules of a module:** call `run_local.py` in the image:

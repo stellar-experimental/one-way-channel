@@ -4,7 +4,7 @@
 #        certora/local/prove.sh module ...    run these modules, one after the other
 # Results go to certora_out/<module>. LOOP_ITER sets the loop bound (default 3).
 # MAX_RULES sets the number of rules that run at the same time in a module (default: one for each CPU).
-# suite.sh sets its own MAX_RULES values.
+# Without modules, MAX_RULES sets the total for suite.sh. If it is not set, suite.sh calculates it from the CPUs and the memory.
 set -eu
 
 here=$(cd "$(dirname "$0")" && pwd)
